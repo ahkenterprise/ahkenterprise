@@ -239,6 +239,22 @@ footer { background:#103d32; color:white; text-align:center; padding:20px 16px c
 .qr-frame img { display:block; width:160px; height:160px; max-width:56vw; max-height:56vw; }
 .qr-controls { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin:10px auto 0; max-width:420px; }
 .qr-controls button { padding:8px 12px; font-size:12px; flex:1 1 auto; min-width:0; }
+.share-main { display:flex; flex-direction:column; align-items:center; gap:12px; margin-top:12px; }
+.share-app-btn { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; max-width:340px; padding:11px 16px; border-radius:12px; font-size:15px; font-weight:800; box-shadow:0 2px 6px rgba(0,0,0,.14), inset 0 1px 0 rgba(255,255,255,.2); }
+.share-app-btn svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.share-icons { display:flex; justify-content:center; gap:12px; }
+.sicon { width:42px; height:42px; padding:0; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#fff; border:0; cursor:pointer; box-shadow:0 2px 6px rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.25); transition:transform .15s ease, box-shadow .15s ease; text-decoration:none; }
+.sicon svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.sicon:hover { transform:translateY(-2px); box-shadow:0 6px 12px rgba(0,0,0,.22); }
+.s-wa { background:#25d366; } .s-fb { background:#1877f2; } .s-tg { background:#229ed9; } .s-em { background:#d99a2b; } .s-cp { background:#176b50; }
+.qr-box.qr-compact { display:flex; align-items:center; gap:14px; text-align:left; margin-top:16px; padding:12px; }
+.qr-compact .qr-frame { flex:none; }
+.qr-compact .qr-frame img { width:110px; height:110px; max-width:none; max-height:none; }
+.qr-compact .qr-side { flex:1; min-width:0; }
+.qr-compact h3 { margin:0 0 8px; font-size:15px; }
+.qr-compact .qr-controls { justify-content:flex-start; margin:0; max-width:none; }
+.qr-compact .qr-status { margin-top:6px; font-size:10.5px; }
+.share-note { margin:10px 0 0; font-size:11px; }
 .qr-status { margin-top:8px; font-size:11.5px; color:var(--muted); overflow-wrap:anywhere; line-height:1.4; }
 
 #syncBanner {
@@ -382,6 +398,11 @@ footer { background:#103d32; color:white; text-align:center; padding:20px 16px c
   .share-buttons { gap: 6px; }
   .share-buttons button, .share-buttons a { padding: 8px 12px; font-size: 12px; }
   .qr-frame img { width: 130px; height: 130px; }
+  .qr-compact .qr-frame img { width: 96px; height: 96px; }
+  .qr-box.qr-compact { gap: 10px; padding: 10px; }
+  .qr-compact h3 { font-size: 13px; margin-bottom: 6px; }
+  .qr-compact .qr-controls button { padding: 7px 8px; font-size: 11.5px; }
+  .sicon { width:40px; height:40px; }
   footer { padding: 12px 10px calc(12px + var(--safe-bottom)); font-size: 13px; }
   .pothi-section { padding: 8px 10px; margin-top: 10px; }
   .pothi-label { font-size: 11px; margin-bottom: 6px; }
@@ -400,12 +421,13 @@ footer { background:#103d32; color:white; text-align:center; padding:20px 16px c
 }
 @media print {
   header, .intro, .controls, #books, .admin, footer,
-  #share .share-buttons, #share > h2, #share > p, .qr-controls, #syncBanner, .modal { display:none !important; }
+  #share .share-buttons, #share .share-main, #share > h2, #share > p, .qr-controls, #syncBanner, .modal { display:none !important; }
   body { background:#fff; }
   main { padding:0; max-width:none; }
   #share { border:none; padding:0; margin:0; }
   #share .qr-box { border:2px solid #000; }
-  .qr-frame img { width:280px; height:280px; max-width:none; max-height:none; }
+  .qr-frame img, .qr-compact .qr-frame img { width:280px; height:280px; max-width:none; max-height:none; }
+  .qr-box.qr-compact { flex-direction:column; text-align:center; }
 }
 </style>
 </head>
@@ -449,27 +471,31 @@ footer { background:#103d32; color:white; text-align:center; padding:20px 16px c
 
   <section id="share" class="share-section">
     <h2>Share the App. Spread the Knowledge.</h2>
-    <p>Help more readers discover these books. Share this page with friends, readers and book lovers.</p>
-    <div class="share-buttons">
-      <button class="primary" onclick="shareApp()">📲 Share App</button>
-      <a class="btn social" id="waShare" target="_blank" rel="noopener">WhatsApp</a>
-      <a class="btn social" id="fbShare" target="_blank" rel="noopener">Facebook</a>
-      <a class="btn social" id="tgShare" target="_blank" rel="noopener">Telegram</a>
-      <a class="btn social" id="emailShare">Email</a>
-      <button class="social" onclick="copyText(appUrl,'App link copied')">🔗 Copy Link</button>
+    <p>Help more readers discover these books.</p>
+    <div class="share-main">
+      <button class="primary share-app-btn" onclick="shareApp()"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg>Share App</button>
+      <div class="share-icons">
+        <a class="sicon s-wa" id="waShare" target="_blank" rel="noopener" title="WhatsApp" aria-label="Share on WhatsApp"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></a>
+        <a class="sicon s-fb" id="fbShare" target="_blank" rel="noopener" title="Facebook" aria-label="Share on Facebook"><svg viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
+        <a class="sicon s-tg" id="tgShare" target="_blank" rel="noopener" title="Telegram" aria-label="Share on Telegram"><svg viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg></a>
+        <a class="sicon s-em" id="emailShare" title="Email" aria-label="Share by email"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-10 6L2 7"/></svg></a>
+        <button class="sicon s-cp" type="button" title="Copy link" aria-label="Copy link" onclick="copyText(appUrl,'App link copied')"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button>
+      </div>
     </div>
-    <div class="qr-box" id="qrBox">
-      <h3>Scan to Open on Your Phone</h3>
+    <div class="qr-box qr-compact" id="qrBox">
       <div class="qr-frame">
-        <img id="qrImage" width="160" height="160" alt="QR code for this app">
+        <img id="qrImage" width="110" height="110" alt="QR code for this app">
       </div>
-      <div class="qr-controls">
-        <button class="light" type="button" onclick="downloadQR()">⬇ Download</button>
-        <button class="light" type="button" onclick="printQR()">🖨 Print</button>
+      <div class="qr-side">
+        <h3>Scan to open on your phone</h3>
+        <div class="qr-controls">
+          <button class="light" type="button" onclick="downloadQR()">⬇ Download</button>
+          <button class="light" type="button" onclick="printQR()">🖨 Print</button>
+        </div>
+        <p id="qrStatus" class="qr-status" aria-live="polite"></p>
       </div>
-      <p id="qrStatus" class="qr-status" aria-live="polite"></p>
     </div>
-    <p class="muted" style="margin-top:12px">For others to open the app, publish this HTML file on a public website first.</p>
+    <p class="muted share-note">To let others open the app, publish this HTML file on a public website first.</p>
     <p id="shareStatus" class="status" aria-live="polite"></p>
   </section>
 
