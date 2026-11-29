@@ -119,6 +119,25 @@ input[type="checkbox"] { width:auto; transform:scale(1.3); margin-right:8px; cur
 .card-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
 .card-actions button,.card-actions a { flex:1; text-align:center; min-width:0; }
 
+.buy-row { display:flex; gap:10px; margin-top:14px; }
+.buy-btn {
+  flex:1 1 0; min-width:0; display:flex; align-items:center; justify-content:center; gap:9px;
+  padding:10px 12px; border-radius:12px; text-decoration:none; color:#fff;
+  box-shadow:0 2px 6px rgba(0,0,0,.14), inset 0 1px 0 rgba(255,255,255,.22);
+  transition:transform .15s ease, box-shadow .15s ease, filter .15s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.buy-btn:hover { transform:translateY(-2px); box-shadow:0 6px 14px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.22); filter:brightness(1.05); }
+.buy-btn:active { transform:translateY(0); }
+.buy-btn .buy-ico { font-size:20px; line-height:1; flex:none; }
+.buy-btn .buy-txt { display:flex; flex-direction:column; align-items:flex-start; line-height:1.15; min-width:0; text-align:left; }
+.buy-btn .buy-txt small { font-size:10px; font-weight:600; letter-spacing:.7px; text-transform:uppercase; opacity:.88; white-space:nowrap; }
+.buy-btn .buy-txt b { font-size:14px; font-weight:800; white-space:nowrap; }
+.buy-amazon { background:linear-gradient(135deg,#1f8a66,#176b50 60%,#0f4f3b); }
+.buy-pothi  { background:linear-gradient(135deg,#ff9f3d,#f07f13 55%,#d4690a); text-shadow:0 1px 1px rgba(90,40,0,.35); position:relative; overflow:hidden; }
+.buy-pothi::after { content:""; position:absolute; left:0; right:0; bottom:0; height:3px;
+  background:linear-gradient(90deg,#ff9933 0 33.3%,#fff 33.3% 66.6%,#138808 66.6% 100%); opacity:.95; }
+
 .pothi-section {
   margin-top:14px; padding:10px 12px;
   background:#fdf8f0; border:1px solid #f0e1c8; border-radius:10px;
@@ -152,8 +171,35 @@ footer { background:#103d32; color:white; text-align:center; padding:20px 16px c
 .field textarea { min-height:90px; }
 .field.full { grid-column:1/-1; }
 .form-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
-.market-grid { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
-.market-grid a { background:#edf3ee; color:#174c3b; font-size:12px; padding:8px 10px; }
+.card-actions.engage-row { flex-direction:row; flex-wrap:nowrap; gap:10px; }
+.card-actions .share-btn {
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  background:linear-gradient(135deg,#1a8fb0,#0e7490 55%,#0b566d); color:#fff;
+  padding:10px 12px; border-radius:12px; font-weight:800; font-size:14px;
+  box-shadow:0 2px 6px rgba(0,0,0,.14), inset 0 1px 0 rgba(255,255,255,.22);
+  transition:transform .15s ease, box-shadow .15s ease, filter .15s ease;
+}
+.card-actions .share-btn svg { width:17px; height:17px; flex:none; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.card-actions .share-btn:hover { transform:translateY(-2px); box-shadow:0 6px 14px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.22); filter:brightness(1.07); }
+.card-actions .share-btn:active { transform:translateY(0); }
+.card-actions.engage-row .gold { border-radius:12px; padding:10px 12px; box-shadow:0 2px 6px rgba(0,0,0,.12), inset 0 1px 0 rgba(255,255,255,.35); }
+.market-box { margin-top:10px; }
+.market-box summary {
+  list-style:none; display:flex; align-items:center; justify-content:center; gap:8px;
+  padding:11px 14px; border-radius:12px; cursor:pointer; font-weight:700; font-size:14px;
+  color:#174c3b; background:linear-gradient(180deg,#fff,#f1f6f2); border:1.5px solid #176b50;
+  box-shadow:0 1px 3px rgba(0,0,0,.08); transition:background .15s ease, box-shadow .15s ease, transform .15s ease;
+  -webkit-tap-highlight-color:transparent; user-select:none;
+}
+.market-box summary::-webkit-details-marker { display:none; }
+.market-box summary:hover { background:#e6f0e9; box-shadow:0 4px 10px rgba(0,0,0,.12); transform:translateY(-1px); }
+.market-box summary .mk-ico { font-size:18px; line-height:1; }
+.market-box summary .mk-chev { font-size:11px; transition:transform .2s ease; }
+.market-box[open] summary { background:#176b50; color:#fff; }
+.market-box[open] summary .mk-chev { transform:rotate(180deg); }
+.market-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:6px; margin-top:8px; padding:10px; background:#f6faf7; border:1px solid #dcebe1; border-radius:12px; }
+.market-grid a { background:#fff; color:#174c3b; font-size:12px; padding:9px 8px; text-align:center; border:1px solid #cfe2d6; border-radius:8px; }
+.market-grid a:hover { background:#e6f0e9; }
 .status { min-height:20px; color:var(--accent); overflow-wrap:anywhere; font-size:13px; }
 
 .logo-wrap {
@@ -320,6 +366,14 @@ footer { background:#103d32; color:white; text-align:center; padding:20px 16px c
   .book-stats { font-size: 11px; padding: 5px 8px; gap: 8px; margin: 4px 0 8px; }
   .book-stats .rating-stars { font-size: 11px; }
   .book-stats strong { font-size: 12px; }
+  .market-box summary { padding: 9px 10px; font-size: 12.5px; }
+  .card-actions.engage-row { flex-direction: row; gap: 6px; }
+  .card-actions.engage-row button { padding: 9px 6px; font-size: 12px; }
+  .buy-row { gap: 6px; margin-top: 10px; }
+  .buy-btn { padding: 8px 6px; gap: 6px; border-radius: 10px; }
+  .buy-btn .buy-ico { font-size: 16px; }
+  .buy-btn .buy-txt small { font-size: 8.5px; letter-spacing: .4px; }
+  .buy-btn .buy-txt b { font-size: 12px; }
   .card-actions { flex-direction: column; gap: 6px; margin-top: 10px; }
   .card-actions button, .card-actions a { width: 100%; padding: 8px; font-size: 12px; }
   .share-section, .admin { padding: 12px 10px; margin-top: 16px; }
@@ -505,6 +559,15 @@ footer { background:#103d32; color:white; text-align:center; padding:20px 16px c
             <input id="amazon" type="url" placeholder="https://www.amazon.com/dp/EXAMPLE">
             <button type="button" class="gold" onclick="searchPlatform('amazon')">🔍 Amazon</button>
           </div>
+        </div>
+
+        <div class="field full">
+          <label for="pothiBuy">🇮🇳 Buy on Pothi – Indian Edition URL</label>
+          <div class="input-group">
+            <input id="pothiBuy" type="url" placeholder="https://store.pothi.com/book/your-book">
+            <button type="button" class="gold" onclick="openPothi()">🔍 Pothi</button>
+          </div>
+          <p class="muted">Opens from the orange "Buy on Pothi" button, right beside "Buy on Amazon". If left blank, the button opens the common Pothi store link instead, so it always shows.</p>
         </div>
 
         <div class="field full" style="margin-top:10px;">
@@ -876,6 +939,7 @@ async function pushBookToCloud(book) {
       ...book,
       hidden: book.hidden === true,
       archived: book.archived === true,
+      pothiBuy: book.pothiBuy || "",
       pothi: {
         ebook: book.pothi?.ebook || "",
         paper: book.pothi?.paper || "",
@@ -1601,6 +1665,7 @@ function renderBooks(preserveScroll = false) {
     const cover     = safeImageUrl(b.cover);
     const backCover = safeImageUrl(b.backCover);
     const amazon    = safeUrl(b.amazon);
+    const pothiBuy  = safeUrl(b.pothiBuy) || safeUrl(data.pothiCommonUrl) || POTHI_BASE;
     const hasVideo  = String(b.videoUrl || "").trim().length > 0;
     const stat      = getStat(b.id);
     const googleSearchUrl = `https://www.google.com/search?q=${encodeURIComponent(b.title + ' ' + b.author + ' book')}`;
@@ -1662,15 +1727,16 @@ function renderBooks(preserveScroll = false) {
         <p class="description" id="desc-${b.id}">${escapeHtml(b.description || "Discover this book and explore its ideas.")}</p>
         <button class="read-more-btn hidden" id="btn-desc-${b.id}" onclick="toggleDesc('${b.id}')">Read More</button>
 
-        <div class="card-actions">
-          ${amazon ? `<a class="btn primary" href="${escapeHtml(amazon)}" target="_blank" rel="noopener">Buy on Amazon</a>` : ""}
+        ${(amazon || pothiBuy) ? `<div class="buy-row">
+          ${amazon ? `<a class="buy-btn buy-amazon" href="${escapeHtml(amazon)}" target="_blank" rel="noopener"><span class="buy-ico">🛒</span><span class="buy-txt"><small>Worldwide</small><b>Buy on Amazon</b></span></a>` : ""}
+          ${pothiBuy ? `<a class="buy-btn buy-pothi" href="${escapeHtml(pothiBuy)}" target="_blank" rel="noopener"><span class="buy-ico">📖</span><span class="buy-txt"><small>Indian Edition</small><b>Buy on Pothi</b></span></a>` : ""}
+        </div>` : ""}
+        ${markets ? `<details class="market-box"><summary><span class="mk-ico">🌍</span><span>Shop other Amazon marketplaces</span><span class="mk-chev">▼</span></summary><div class="market-grid">${markets}</div></details>` : ""}
+        <div class="card-actions engage-row" style="margin-top:10px;">
           <button class="gold" onclick="openReviews('${b.id}')">⭐ Rate &amp; Review</button>
-        </div>
-        <div class="card-actions" style="margin-top:8px;">
-          <button class="light" onclick="shareBook('${b.id}')">Share Book</button>
+          <button class="share-btn" onclick="shareBook('${b.id}')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg>Share Book</button>
         </div>
 
-        ${markets ? `<details><summary>Shop other Amazon marketplaces</summary><div class="market-grid">${markets}</div></details>` : ""}
         <div class="pothi-section">
           <div class="pothi-label">📚 Also available on <strong>Pothi.com</strong></div>
           <div class="pothi-buttons">${pothiFormatButtons}${pothiBrowseBtn}</div>
@@ -1829,7 +1895,7 @@ function renderAdminBooks() {
     const isHidden = !!b.hidden;
     const isArchived = !!b.archived;
     const pothi = b.pothi || {};
-    const hasPothi = !!(pothi.ebook || pothi.paper || pothi.hardcover);
+    const hasPothi = !!(b.pothiBuy || pothi.ebook || pothi.paper || pothi.hardcover);
     return `
     <div class="admin-book-row ${isHidden ? 'is-hidden' : ''}">
       <div>
@@ -1881,7 +1947,7 @@ function resetForm() {
     const el = document.getElementById("market-" + code);
     if (el) el.value = "";
   });
-  ["pothiEbook", "pothiPaper", "pothiHardcover"].forEach(id => {
+  ["pothiBuy", "pothiEbook", "pothiPaper", "pothiHardcover"].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.value = "";
   });
@@ -1917,6 +1983,7 @@ document.getElementById("bookForm").addEventListener("submit", async event => {
     backCover: safeImageUrl(document.getElementById("backCover").value),
     videoUrl: document.getElementById("videoUrl").value.trim(),
     amazon: safeUrl(document.getElementById("amazon").value),
+    pothiBuy: safeUrl(document.getElementById("pothiBuy").value),
     markets,
     pothi: {
       ebook:     document.getElementById("pothiEbook").value.trim() || "",
@@ -1954,7 +2021,7 @@ async function editBook(id) {
   document.getElementById("adminPanel").classList.remove("hidden");
   renderMarketFields();
   document.getElementById("bookId").value = b.id;
-  ["title","author","description","cover","backCover","videoUrl","amazon"].forEach(k => {
+  ["title","author","description","cover","backCover","videoUrl","amazon","pothiBuy"].forEach(k => {
     const el = document.getElementById(k);
     if (el) el.value = b[k] || "";
   });
