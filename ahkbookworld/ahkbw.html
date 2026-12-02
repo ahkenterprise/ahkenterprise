@@ -239,6 +239,22 @@ footer { background:#103d32; color:white; text-align:center; padding:20px 16px c
 .qr-frame img { display:block; width:160px; height:160px; max-width:56vw; max-height:56vw; }
 .qr-controls { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin:10px auto 0; max-width:420px; }
 .qr-controls button { padding:8px 12px; font-size:12px; flex:1 1 auto; min-width:0; }
+.share-section { padding:0 !important; overflow:hidden; }
+.share-fold summary, .market-box summary { cursor:pointer; list-style:none; }
+.share-fold summary::-webkit-details-marker { display:none; }
+.share-fold summary { display:flex; align-items:center; justify-content:center; gap:8px; padding:13px 14px; flex-wrap:wrap; }
+.share-fold .fold-title { font-family:Georgia,serif; font-weight:700; font-size:16px; color:#174c3b; }
+.share-fold .fold-sub { font-size:12px; color:var(--muted); }
+.share-fold .mk-chev { font-size:11px; color:#176b50; transition:transform .2s ease; }
+.share-fold[open] .mk-chev { transform:rotate(180deg); }
+.share-fold[open] summary { border-bottom:1px solid #e1e6e0; }
+.share-body { padding:12px 14px 14px; }
+.share-pop { display:none; gap:6px; margin-top:8px; padding:8px; background:#f1f6f2; border:1px solid #dcebe1; border-radius:12px; }
+.share-pop.open { display:flex; flex-wrap:wrap; }
+.share-pop button { flex:1 1 0; min-width:0; padding:8px 6px; font-size:12px; border-radius:8px; background:#fff; color:#174c3b; border:1px solid #cfe2d6; white-space:nowrap; }
+.more-buy .mb-label { margin:6px 0 4px; font-size:10.5px; font-weight:700; letter-spacing:.6px; text-transform:uppercase; color:var(--muted); }
+.more-buy .market-grid { margin-top:0; padding:0; background:none; border:0; }
+.more-buy .gsearch { display:block; margin-top:8px; text-align:center; font-size:11px; text-decoration:underline; }
 .share-main { display:flex; flex-direction:column; align-items:center; gap:12px; margin-top:12px; }
 .share-app-btn { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; max-width:340px; padding:11px 16px; border-radius:12px; font-size:15px; font-weight:800; box-shadow:0 2px 6px rgba(0,0,0,.14), inset 0 1px 0 rgba(255,255,255,.2); }
 .share-app-btn svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
@@ -421,7 +437,7 @@ footer { background:#103d32; color:white; text-align:center; padding:20px 16px c
 }
 @media print {
   header, .intro, .controls, #books, .admin, footer,
-  #share .share-buttons, #share .share-main, #share > h2, #share > p, .qr-controls, #syncBanner, .modal { display:none !important; }
+  #share summary, #share .share-note, #share .share-buttons, #share .share-main, #share > h2, #share > p, .qr-controls, #syncBanner, .modal { display:none !important; }
   body { background:#fff; }
   main { padding:0; max-width:none; }
   #share { border:none; padding:0; margin:0; }
@@ -445,16 +461,11 @@ footer { background:#103d32; color:white; text-align:center; padding:20px 16px c
   <p>Explore books by Abdul Hameed Kunhi</p>
   <nav>
     <a class="btn light" href="#books">Explore Books</a>
-    <a class="btn gold" href="#share">Share &amp; QR Code</a>
+    <a class="btn gold" href="#share" onclick="document.getElementById('shareDetails').open=true">Share &amp; QR Code</a>
   </nav>
 </header>
 
 <main>
-  <section class="intro">
-    <h2>Knowledge That Moves You Forward</h2>
-    <p>Discover practical ideas, develop new skills and turn knowledge into action.</p>
-  </section>
-
   <div class="controls">
     <input id="search" type="search" placeholder="Search books or topics..." oninput="renderBooks(true)">
     <select id="sort" onchange="renderBooks()" aria-label="Sort books">
@@ -470,8 +481,9 @@ footer { background:#103d32; color:white; text-align:center; padding:20px 16px c
   </div>
 
   <section id="share" class="share-section">
-    <h2>Share the App. Spread the Knowledge.</h2>
-    <p>Help more readers discover these books.</p>
+   <details id="shareDetails" class="share-fold">
+    <summary><span class="fold-title">📲 Share the App</span><span class="fold-sub">Spread the Knowledge</span><span class="mk-chev">▼</span></summary>
+    <div class="share-body">
     <div class="share-main">
       <button class="primary share-app-btn" onclick="shareApp()"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg>Share App</button>
       <div class="share-icons">
@@ -497,6 +509,8 @@ footer { background:#103d32; color:white; text-align:center; padding:20px 16px c
     </div>
     <p class="muted share-note">To let others open the app, publish this HTML file on a public website first.</p>
     <p id="shareStatus" class="status" aria-live="polite"></p>
+    </div>
+   </details>
   </section>
 
   <section id="adminPanel" class="admin hidden">
@@ -520,6 +534,18 @@ footer { background:#103d32; color:white; text-align:center; padding:20px 16px c
         <label for="pothiCommonUrl">Common Pothi Store URL (for the "Browse Pothi" button)</label>
         <input id="pothiCommonUrl" type="url" placeholder="https://store.pothi.com/">
         <p class="muted">This link will be used for the general "Browse Pothi" button on all books. Leave blank to use the default homepage.</p>
+      </div>
+      <div class="field">
+        <label for="setShowRatings">Ratings &amp; stars</label>
+        <select id="setShowRatings"><option value="show">Show</option><option value="hide">Hide</option></select>
+      </div>
+      <div class="field">
+        <label for="setMediaFirst">Show first on book cards</label>
+        <select id="setMediaFirst"><option value="video">Video (when a book has one)</option><option value="cover">Cover</option></select>
+      </div>
+      <div class="field">
+        <label for="setShareOpen">Share App box</label>
+        <select id="setShareOpen"><option value="closed">Collapsed (tap to open)</option><option value="open">Open by default</option></select>
       </div>
     </div>
     <div class="form-actions">
@@ -735,6 +761,9 @@ const MARKETPLACES = [
 const defaultData = {
   publicUrl: "",
   pothiCommonUrl: "",
+  showRatings: true,
+  mediaFirst: "video",
+  shareOpen: false,
   books: [{
     id:"book1",
     title:"Online: A Secret to Learn",
@@ -774,6 +803,9 @@ function loadCache() {
     if (saved && Array.isArray(saved.books)) {
       if (typeof saved.publicUrl !== "string") saved.publicUrl = "";
       if (typeof saved.pothiCommonUrl !== "string") saved.pothiCommonUrl = "";
+      saved.showRatings = saved.showRatings !== false;
+      saved.mediaFirst = saved.mediaFirst === "cover" ? "cover" : "video";
+      saved.shareOpen = saved.shareOpen === true;
       saved.books.forEach(b => {
         if (typeof b.hidden === "undefined") b.hidden = false;
         if (typeof b.archived === "undefined") b.archived = false;
@@ -791,6 +823,9 @@ function saveCache() {
     const publicData = {
       publicUrl: data.publicUrl || "",
       pothiCommonUrl: data.pothiCommonUrl || "",
+      showRatings: data.showRatings !== false,
+      mediaFirst: data.mediaFirst === "cover" ? "cover" : "video",
+      shareOpen: data.shareOpen === true,
       socials:   data.socials   || {},
       books: (data.books || [])
         .filter(b => !b.hidden && !b.archived)
@@ -1013,6 +1048,9 @@ async function pushSettingsToCloud() {
     await setDoc(doc(db, COLLECTION_SETTINGS, SETTINGS_DOC_ID), {
       publicUrl: data.publicUrl || "",
       pothiCommonUrl: data.pothiCommonUrl || "",
+      showRatings: data.showRatings !== false,
+      mediaFirst: data.mediaFirst === "cover" ? "cover" : "video",
+      shareOpen: data.shareOpen === true,
       socials: data.socials || {}
     }, { merge: true });
   } catch (e) { console.error("Settings write failed:", e); }
@@ -1033,10 +1071,14 @@ function startLiveSync() {
       const s = snap.data();
       data.publicUrl = s.publicUrl || "";
       data.pothiCommonUrl = s.pothiCommonUrl || "";
+      data.showRatings = s.showRatings !== false;
+      data.mediaFirst = s.mediaFirst === "cover" ? "cover" : "video";
+      data.shareOpen = s.shareOpen === true;
       data.socials   = s.socials   || {};
       saveCache();
       renderProfileLinks();
       loadPublicUrl();
+      renderBooks(true);
       loadSocials();
       updateQR();
       setupShare();
@@ -1202,7 +1244,7 @@ async function trackView(bookId) {
   try { localStorage.setItem(key, String(Date.now())); } catch(e) {}
   try {
     await setDoc(doc(db, COLLECTION_STATS, bookId), { views: increment(1) }, { merge: true });
-  } catch (e) { console.warn('View tracking failed:', e); }
+  } catch (e) { try { localStorage.removeItem(key); } catch(_) {} console.warn('View tracking failed:', e); }
 }
 
 async function submitRating(bookId, stars) {
@@ -1549,18 +1591,18 @@ function renderReviewModal(b) {
         <strong id="modalViews">${stat.views.toLocaleString()}</strong>
         <div class="muted">👁 views</div>
       </div>
-      <div>
+      ${data.showRatings === false ? "" : `<div>
         <strong id="modalAvg">${stat.ratingCount > 0 ? stat.avg.toFixed(1) : '—'}</strong>
         <div class="muted" id="modalCount">${stat.ratingCount} rating${stat.ratingCount === 1 ? '' : 's'}</div>
-      </div>
+      </div>`}
     </div>
 
     <p style="font-size:14px; line-height:1.6; margin:12px 0 0; color:#3a4b44;">${escapeHtml(b.description || '')}</p>
 
-    <h3 style="margin:20px 0 0; font-size:15px; color:var(--ink);">Rate this book</h3>
+    ${data.showRatings === false ? "" : `<h3 style="margin:20px 0 0; font-size:15px; color:var(--ink);">Rate this book</h3>
     <div class="star-input" id="starInput">${starButtons}</div>
     <p class="muted" style="margin:0 0 4px; font-size:12px;">${ratingHint}</p>
-    <p id="ratingMsg" class="status" style="margin:2px 0 0; font-size:12px;"></p>
+    <p id="ratingMsg" class="status" style="margin:2px 0 0; font-size:12px;"></p>`}
 
     <h3 style="margin:22px 0 8px; font-size:15px; color:var(--ink);">💬 Comments</h3>
     ${isAdminSession ? '<p class="muted" style="margin:0 0 8px; font-size:11.5px;">🔐 Admin mode — you can delete any comment below.</p>' : ''}
@@ -1706,13 +1748,13 @@ function renderBooks(preserveScroll = false) {
     const pothiHardcover = String(pothi.hardcover || "").trim();
     
     const pothiFormatButtons = [
-      pothiEbook     ? `<a class="btn pothi-ebook"     href="${escapeHtml(pothiEbook)}"     target="_blank" rel="noopener">📱 Ebook</a>`     : "",
-      pothiPaper     ? `<a class="btn pothi-paper"     href="${escapeHtml(pothiPaper)}"     target="_blank" rel="noopener">📖 Paperback</a>` : "",
-      pothiHardcover ? `<a class="btn pothi-hardcover" href="${escapeHtml(pothiHardcover)}" target="_blank" rel="noopener">📚 Hardcover</a>` : ""
+      pothiEbook     ? `<a class="btn" href="${escapeHtml(pothiEbook)}"     target="_blank" rel="noopener">📱 Ebook</a>`     : "",
+      pothiPaper     ? `<a class="btn" href="${escapeHtml(pothiPaper)}"     target="_blank" rel="noopener">📖 Paperback</a>` : "",
+      pothiHardcover ? `<a class="btn" href="${escapeHtml(pothiHardcover)}" target="_blank" rel="noopener">📚 Hardcover</a>` : ""
     ].filter(Boolean).join("");
     
     const pothiBrowseLink = data.pothiCommonUrl || POTHI_BASE;
-    const pothiBrowseBtn = `<a class="btn pothi-browse" href="${escapeHtml(pothiBrowseLink)}" target="_blank" rel="noopener">🛒 Browse Pothi.com</a>`;
+    const pothiBrowseBtn = `<a class="btn" href="${escapeHtml(pothiBrowseLink)}" target="_blank" rel="noopener">🛒 Browse Pothi.com</a>`;
 
     const coverHtml = cover
       ? `<img class="cover" src="${escapeHtml(cover)}" alt="Cover of ${escapeHtml(b.title)}" data-title="${escapeHtml(b.title)}" onerror="coverError(this)">`
@@ -1721,13 +1763,15 @@ function renderBooks(preserveScroll = false) {
       ? `<img class="cover" src="${escapeHtml(backCover)}" alt="Back Cover of ${escapeHtml(b.title)}" data-title="Back Cover Missing" onerror="coverError(this)">`
       : `<div class="cover-placeholder">Back Cover Not Available</div>`;
 
-    const ratingStarsHtml = stat.ratingCount > 0
+    const showR = data.showRatings !== false;
+    const videoFirst = hasVideo && data.mediaFirst !== "cover";
+    const ratingStarsHtml = !showR ? "" : stat.ratingCount > 0
       ? `<span class="rating-stars">${starsString(stat.avg)}</span> <strong>${stat.avg.toFixed(1)}</strong> <span class="muted">(${stat.ratingCount})</span>`
       : `<span style="color:#b6bdb8;">☆☆☆☆☆</span> <span class="muted">No ratings</span>`;
 
     return `<article class="card">
       <div class="cover-wrapper">
-        <div id="cover-front-${b.id}" class="cover-layer" style="display: ${hasVideo ? 'none' : 'block'};">
+        <div id="cover-front-${b.id}" class="cover-layer" style="display: ${videoFirst ? 'none' : 'block'};">
           ${coverHtml}
           ${hasVideo ? `<div class="cover-note" style="cursor:pointer;" onclick="reopenVideo('${b.id}')">▶ Click to play video</div>` : ""}
           ${backCover ? `<button class="flip-btn" onclick="event.stopPropagation(); toggleCover('${b.id}', 'back')">View Back</button>` : ""}
@@ -1736,18 +1780,18 @@ function renderBooks(preserveScroll = false) {
           ${backCoverHtml}
           <button class="flip-btn" onclick="event.stopPropagation(); toggleCover('${b.id}', 'front')">View Front</button>
         </div>
-        <div id="video-wrap-${b.id}" class="video-thumbnail" style="display: ${hasVideo ? 'block' : 'none'};">
-          ${hasVideo ? getVideoEmbedHtml(b.videoUrl, b.id, true, cover) : ""}
-          ${hasVideo ? `<button class="close-video-btn" onclick="event.stopPropagation(); revertToCover('${b.id}')" title="Close Video">✕</button>` : ""}
+        <div id="video-wrap-${b.id}" class="video-thumbnail" style="display: ${videoFirst ? 'block' : 'none'};">
+          ${videoFirst ? getVideoEmbedHtml(b.videoUrl, b.id, true, cover) : ""}
+          ${videoFirst ? `<button class="close-video-btn" onclick="event.stopPropagation(); revertToCover('${b.id}')" title="Close Video">✕</button>` : ""}
         </div>
       </div>
       <div class="card-body">
         <h3>${escapeHtml(b.title)}</h3>
         <div class="author">By ${escapeHtml(b.author || "Author")} ${hasVideo ? ' • <span style="color:var(--accent)">Has Video</span>' : ''}</div>
 
-        <div class="book-stats" onclick="openReviews('${b.id}')" style="cursor:pointer;" role="button" tabindex="0" title="See reviews & rate this book">
+        <div class="book-stats" onclick="openReviews('${b.id}')" style="cursor:pointer;" role="button" tabindex="0" title="See reviews">
           <span class="stat-item">👁 <strong id="views-${b.id}">${stat.views.toLocaleString()}</strong> views</span>
-          <span class="stat-item" id="rating-${b.id}">${ratingStarsHtml}</span>
+          ${showR ? `<span class="stat-item" id="rating-${b.id}">${ratingStarsHtml}</span>` : ""}
         </div>
 
         <p class="description" id="desc-${b.id}">${escapeHtml(b.description || "Discover this book and explore its ideas.")}</p>
@@ -1757,19 +1801,20 @@ function renderBooks(preserveScroll = false) {
           ${amazon ? `<a class="buy-btn buy-amazon" href="${escapeHtml(amazon)}" target="_blank" rel="noopener"><span class="buy-ico">🛒</span><span class="buy-txt"><small>Worldwide</small><b>Buy on Amazon</b></span></a>` : ""}
           ${pothiBuy ? `<a class="buy-btn buy-pothi" href="${escapeHtml(pothiBuy)}" target="_blank" rel="noopener"><span class="buy-ico">📖</span><span class="buy-txt"><small>Indian Edition</small><b>Buy on Pothi</b></span></a>` : ""}
         </div>` : ""}
-        ${markets ? `<details class="market-box"><summary><span class="mk-ico">🌍</span><span>Shop other Amazon marketplaces</span><span class="mk-chev">▼</span></summary><div class="market-grid">${markets}</div></details>` : ""}
         <div class="card-actions engage-row" style="margin-top:10px;">
-          <button class="gold" onclick="openReviews('${b.id}')">⭐ Rate &amp; Review</button>
-          <button class="share-btn" onclick="shareBook('${b.id}')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg>Share Book</button>
+          <button class="gold" onclick="openReviews('${b.id}')">${showR ? "⭐ Rate &amp; Review" : "💬 Comments"}</button>
+          <button class="share-btn" onclick="toggleSharePop('${b.id}')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg>Share Book</button>
         </div>
-
-        <div class="pothi-section">
-          <div class="pothi-label">📚 Also available on <strong>Pothi.com</strong></div>
-          <div class="pothi-buttons">${pothiFormatButtons}${pothiBrowseBtn}</div>
+        <div class="share-pop" id="sp-${b.id}">
+          ${amazon ? `<button type="button" onclick="shareLink('${b.id}','amazon')">🛒 Amazon</button>` : ""}
+          <button type="button" onclick="shareLink('${b.id}','pothi')">📖 Pothi</button>
+          <button type="button" onclick="shareLink('${b.id}','page')">🔗 Page</button>
         </div>
-        <div style="margin-top:12px; text-align:center;">
-          <a href="${googleSearchUrl}" target="_blank" rel="noopener" class="muted" style="font-size:11px; text-decoration:underline; display:inline-block;">Search on Google for more options</a>
-        </div>
+        <details class="market-box more-buy"><summary><span class="mk-ico">🛍</span><span>More ways to buy</span><span class="mk-chev">▼</span></summary>
+          ${markets ? `<div class="mb-label">Amazon marketplaces</div><div class="market-grid">${markets}</div>` : ""}
+          <div class="mb-label">Pothi.com</div><div class="market-grid">${pothiFormatButtons}${pothiBrowseBtn}</div>
+          <a href="${googleSearchUrl}" target="_blank" rel="noopener" class="muted gsearch">Search on Google for more options</a>
+        </details>
       </div>
     </article>`;
   }).join("");
@@ -1789,6 +1834,7 @@ function renderBooks(preserveScroll = false) {
     });
     updateScrollButtons();
     updateBookStatsUI();
+    books.forEach(bk => trackView(bk.id));
   }, 50);
 }
 
@@ -1836,18 +1882,23 @@ async function shareApp() {
   copyText(target, "App link copied to clipboard!");
 }
 
-function shareBook(id) {
+function toggleSharePop(id) {
+  const el = document.getElementById('sp-' + id);
+  if (el) el.classList.toggle('open');
+}
+function shareLink(id, kind) {
   const b = data.books.find(x => x.id === id);
   if (!b) return;
-  const url = safeUrl(b.amazon) || currentShareTarget();
-  const text = `Discover "${b.title}" by ${b.author}. ${url}`;
+  const url = kind === 'amazon' ? safeUrl(b.amazon)
+            : kind === 'pothi'  ? (safeUrl(b.pothiBuy) || safeUrl(data.pothiCommonUrl) || POTHI_BASE)
+            : currentShareTarget();
+  if (!url) return;
+  const text = `"${b.title}" by ${b.author}`;
   if (navigator.share) {
-    navigator.share({ title: b.title, text: text, url: url })
-      .catch(e => {
-        if (e.name === "AbortError") return;
-        copyText(text, "Book details copied to clipboard!");
-      });
-  } else { copyText(text, "Book details copied to clipboard!"); }
+    navigator.share({ title: b.title, text, url }).catch(e => {
+      if (e.name !== "AbortError") copyText(text + " " + url, "Link copied!");
+    });
+  } else { copyText(text + " " + url, "Link copied!"); }
 }
 
 function buildQRUrl(target) { return `${QR_API}?text=${encodeURIComponent(target)}&size=480&margin=2`; }
@@ -1874,9 +1925,14 @@ async function downloadQR() {
     URL.revokeObjectURL(a.href);
   } catch(e) { window.open(img.src, "_blank"); }
 }
-function printQR() { window.print(); }
+function printQR() { const d = document.getElementById('shareDetails'); if (d) d.open = true; setTimeout(() => window.print(), 80); }
 
 function loadPublicUrl() {
+  const g = id => document.getElementById(id);
+  if (g("setShowRatings")) g("setShowRatings").value = data.showRatings === false ? "hide" : "show";
+  if (g("setMediaFirst"))  g("setMediaFirst").value  = data.mediaFirst === "cover" ? "cover" : "video";
+  if (g("setShareOpen"))   g("setShareOpen").value   = data.shareOpen === true ? "open" : "closed";
+  if (g("shareDetails"))   g("shareDetails").open    = data.shareOpen === true;
   const el = document.getElementById("publicUrl");
   if (el) el.value = data.publicUrl || "";
   const el2 = document.getElementById("pothiCommonUrl");
@@ -1895,6 +1951,10 @@ async function saveAppSettings() {
 
   data.publicUrl = raw ? safeUrl(raw) : "";
   data.pothiCommonUrl = raw2 ? safeUrl(raw2) : "";
+  data.showRatings = document.getElementById("setShowRatings").value !== "hide";
+  data.mediaFirst  = document.getElementById("setMediaFirst").value === "cover" ? "cover" : "video";
+  data.shareOpen   = document.getElementById("setShareOpen").value === "open";
+  document.getElementById("shareDetails").open = data.shareOpen;
   
   saveCache();
   await pushSettingsToCloud();
@@ -2182,6 +2242,9 @@ async function importData(event) {
       data = incoming;
       if (typeof data.publicUrl !== "string") data.publicUrl = "";
       if (typeof data.pothiCommonUrl !== "string") data.pothiCommonUrl = "";
+      data.showRatings = data.showRatings !== false;
+      data.mediaFirst = data.mediaFirst === "cover" ? "cover" : "video";
+      data.shareOpen = data.shareOpen === true;
       data.books.forEach(b => {
         if (typeof b.hidden === "undefined") b.hidden = false;
         if (typeof b.archived === "undefined") b.archived = false;
@@ -2326,8 +2389,9 @@ window.openReviews         = openReviews;
 window.closeReviewModal    = closeReviewModal;
 window.submitRating        = submitRating;
 window.postComment         = postComment;
-window.shareBook           = shareBook;
 window.shareApp            = shareApp;
+window.toggleSharePop      = toggleSharePop;
+window.shareLink           = shareLink;
 window.copyText            = copyText;
 window.scrollBooks         = scrollBooks;
 window.updateScrollButtons = updateScrollButtons;
