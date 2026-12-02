@@ -96,6 +96,14 @@ details{margin-top:8px}summary{cursor:pointer;font-weight:700;font-size:13.5px}
 .card.collapsible.closed>h3::after{transform:rotate(-90deg)}
 .card.collapsible.closed>*:not(h3){display:none!important}
 .tab-note{font-size:12.5px;color:var(--muted);margin:-4px 0 10px}
+
+details.adv,details.howto{margin:10px 0;border:1px dashed #d9c98f;border-radius:10px;padding:6px 12px;background:#fffdf7}
+details.howto{border-style:solid;background:#f3f8fd;border-color:#bcd4ee}
+details.adv>summary,details.howto>summary{cursor:pointer;font-weight:700;font-size:13.5px;color:#8a6d22;padding:6px 0}
+details.howto>summary{color:#1d4f8a}
+details.howto ol{margin:6px 0 4px 18px;padding:0;font-size:13.5px;line-height:1.55}
+details.howto p{font-size:13px;margin:6px 0}
+details.adv[open]{padding-bottom:10px}
 </style>
 </head>
 <body>
@@ -420,6 +428,11 @@ details{margin-top:8px}summary{cursor:pointer;font-weight:700;font-size:13.5px}
       <div class="field"><label>Text colour</label>
         <select id="cvTxtCol"><option value="auto" selected>Auto (best contrast)</option><option value="#ffffff">White</option><option value="#111111">Dark</option></select>
       </div>
+      <div class="field spine-field"><label>Spine text colour</label>
+        <select id="cvSpineMode"><option value="match" selected>Match cover text (auto)</option><option value="contrast">Auto contrast with spine</option><option value="custom">My own colour →</option></select>
+      </div>
+      <div class="field spine-field"><label>My spine colour</label><input type="color" id="cvSpineColor" value="#ffffff" /></div>
+      <div class="hint" id="cvSpineHint"></div>
       <div class="field"><label>Font</label>
         <select id="cvFont"><option value="Georgia, 'Times New Roman', serif" selected>Georgia (serif)</option><option value="Arial, Helvetica, sans-serif">Arial (sans)</option></select>
       </div>
@@ -1919,6 +1932,37 @@ $('kErrImg').addEventListener('change', async e => {
 });
 ['mgOut', 'mgSpine'].forEach(id => $(id).addEventListener('input', scheduleCover));
 $('cvBcSoft').addEventListener('change', scheduleCover);
+$('cvSpineMode').addEventListener('change', scheduleCover);
+$('cvSpineColor').addEventListener('input', () => { $('cvSpineMode').value = 'custom'; scheduleCover(); });
+
+/* Detect the colour of the title text on the front cover art (thin high-contrast strokes) */
+function frontTextColour() {
+  const img = S.front; if (!img) return null;
+  if (S._tcFor === img) return S._tc;
+  let out = null;
+  try {
+    const w = 400, h = Math.max(50, Math.round(w * (img.naturalHeight || img.height) / (img.naturalWidth || img.width)));
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0, w, h);
+    const d = x.getImageData(0, 0, w, h).data, L = new Float32Array(w * h);
+    for (let i = 0; i < w * h; i++) L[i] = (0.2126 * d[i * 4] + 0.7152 * d[i * 4 + 1] + 0.0722 * d[i * 4 + 2]) / 255;
+    const k = 5, y0 = Math.floor(h * 0.05), y1 = Math.floor(h * 0.65), x0 = Math.floor(w * 0.08), x1 = Math.floor(w * 0.92), bins = new Map(); let n = 0, total = 0;
+    for (let y = Math.max(y0, k); y < Math.min(y1, h - k); y++) for (let q = Math.max(x0, k); q < Math.min(x1, w - k); q++) {
+      const i = y * w + q, v = L[i]; total++;
+      const ridgeH = Math.abs(v - L[i - k]) > 0.2 && Math.abs(v - L[i + k]) > 0.2 && (v - L[i - k]) * (v - L[i + k]) > 0;
+      const ridgeV = Math.abs(v - L[i - k * w]) > 0.2 && Math.abs(v - L[i + k * w]) > 0.2 && (v - L[i - k * w]) * (v - L[i + k * w]) > 0;
+      if (!ridgeH && !ridgeV) continue;
+      n++; const key = (d[i * 4] >> 4) << 8 | (d[i * 4 + 1] >> 4) << 4 | (d[i * 4 + 2] >> 4);
+      const b = bins.get(key) || [0, 0, 0, 0]; b[0]++; b[1] += d[i * 4]; b[2] += d[i * 4 + 1]; b[3] += d[i * 4 + 2]; bins.set(key, b);
+    }
+    if (n > total * 0.002) {
+      let best = null; bins.forEach(b => { if (!best || b[0] > best[0]) best = b; });
+      const hx = v => Math.round(v / best[0]).toString(16).padStart(2, '0');
+      out = '#' + hx(best[1]) + hx(best[2]) + hx(best[3]);
+    }
+  } catch (e) { out = null; }
+  S._tcFor = img; S._tc = out; return out;
+}
 function drawBackTextSafe(c, ctx) {
   const { head, blurb, font, pick, lumBack, bc, noCutText, px, g, W, H, notes } = ctx;
   if (!head && !blurb) return;
@@ -2050,7 +2094,11 @@ function renderPrint(dpi, o) {
     const txt = $('cvSpineTxt').value.trim() || (($('bkTitle').value + '   ·   ' + $('bkAuthor').value).toUpperCase());
     const safeH = g.t === 'kdp_hc' ? px(g.trimH - 1.2) : px(g.trimH - 0.6);
     c.save(); c.translate(spineX + spineW / 2, H / 2); c.rotate(Math.PI / 2);
-    c.fillStyle = pick(lumSpine); c.textAlign = 'center'; c.textBaseline = 'middle';
+    const sMode = $('cvSpineMode').value, sCol = sMode === 'custom' ? $('cvSpineColor').value : (sMode === 'contrast' ? pick(lumSpine) : (frontTextColour() || pick(lumBack)));
+    if ($('cvSpineHint')) $('cvSpineHint').textContent = sMode === 'match' ? (frontTextColour() ? 'Detected cover text colour: ' + frontTextColour() : 'No cover text found – using the back text colour.') : '';
+    const sc = sCol.replace('#', ''), sLum = (0.2126 * parseInt(sc.substr(0, 2), 16) + 0.7152 * parseInt(sc.substr(2, 2), 16) + 0.0722 * parseInt(sc.substr(4, 2), 16)) / 255;
+    if (sMode !== 'contrast' && Math.abs(sLum - lumSpine) < 0.3) notes.push('Spine text colour is close to the spine colour and may be hard to read – pick another colour or "Auto contrast with spine".');
+    c.fillStyle = sCol; c.textAlign = 'center'; c.textBaseline = 'middle';
     let fs = Math.min(spineW * 0.48, px(0.32)); c.font = `bold ${fs}px ${font}`;
     const w = c.measureText(txt).width; if (w > safeH) { fs = fs * safeH / w; c.font = `bold ${fs}px ${font}`; }
     c.fillText(txt, 0, 0); c.restore();
@@ -2581,6 +2629,28 @@ document.querySelectorAll('#p-cov > .card').forEach((card, i, all) => {
 organiseTab('pre');
 </script>
 <script>
+/* ===== Show the important things; tuck the rest behind clicks; add per-tab instructions ===== */
+(function () {
+  const HOW = {"p-pre": ["How to use this tab", "<ol><li>Load your <b>manuscript</b> and (optionally) your <b>front</b> and <b>back</b> cover images in the box above.</li><li>Fill in <b>title</b> and <b>author</b>.</li><li>Press <b>Run pre-flight</b>.</li><li>Green = fine. Yellow = check it. Red = fix it before uploading anywhere.</li></ol><p>Tip: the big buttons at the top take you straight to the right step.</p>"], "p-int": ["How to use: Manuscript \u2192 print PDF", "<ol><li>Upload your manuscript above (PDF, Word, HTML, text or images).</li><li>Choose the <b>platform</b> and <b>trim size</b> (6 \u00d7 9 in is common for paperbacks).</li><li>Press <b>Audit</b> to see page size, margins and problems.</li><li>Press <b>Export</b> to download the exact-size print PDF.</li><li>Note the <b>page count</b> \u2013 you need it in the Cover tab.</li></ol><p>Open \"More options\" only if you need gutter or margin changes.</p>"], "p-des": ["How to use: Design a front cover", "<ol><li>Type your <b>title, subtitle and author</b> at the top.</li><li>Tap a <b>style</b> (Classic, Bold, Sunrise\u2026).</li><li>Change <b>layout, font or colours</b> if you like, or add a background <b>photo</b>.</li><li>Press <b>Use as my front cover</b>. It goes to the Cover tab, where the spine and back are added.</li></ol><p>Already have a finished front cover? Skip this tab and upload it at the top of the Cover tab.</p>"], "p-cov": ["How to use: Build the full cover", "<ol><li><b>Dimensions:</b> choose platform, trim size, <b>page count</b> and paper type. The spine width is worked out for you.</li><li>If the platform rejected your file, open <b>Safe edges &amp; barcode space</b> and paste the error text or upload its screenshot, then press <b>Auto-adjust</b>.</li><li><b>Front art:</b> upload your front cover (or use one from the Design tab).</li><li><b>Back &amp; spine:</b> type the spine text and back-cover text. Spine colour matches your cover text automatically.</li><li><b>Preview &amp; Export:</b> check the preview, then export.</li></ol><p>\"More options\" boxes hold fine controls \u2013 you rarely need them. Use the icon card for 192 / 512 px app icons.</p>"], "p-epub": ["How to use: eBooks", "<ol><li>Upload your manuscript in the first box (one upload works for both eBook types).</li><li><b>Same-to-Same eBook:</b> every page looks exactly like your PDF. Press the EPUB or PDF button.</li><li><b>Reflowable EPUB:</b> readers can change the text size. Press <b>1 \u00b7 Analyse</b>, then <b>2 \u00b7 Build</b>.</li><li>The eBook cover is taken from the Cover tab, so set up your front cover there first.</li></ol>"], "p-rules": ["How to use this tab", "<p>A reference list of sizes, margins and file rules for each platform. Tap a heading to read it. Nothing here needs to be filled in.</p>"]}, TUCKS = [[["inGutterMode", "inShiftManual", "inMarginSkip"], "More options \u2013 gutter &amp; margins"], [["cvSideBleed", "cvThk"], "More options \u2013 custom bleed &amp; paper thickness"], [["cvAutoPbToHc", "cvAutoHcToPb", "cvArtInsideRed", "cvSafeWithinLines", "pSpineAuto"], "More options \u2013 auto-adjust &amp; safe zone"], [["cvNx", "cvNy", "cvSharp"], "More options \u2013 nudge &amp; sharpen"], [["cvTintA", "cvFont", "cvTxtCol", "cvBcDraw", "cvBcNoCutText", "bcW", "bcH", "bcCol", "cvBcSoft"], "More options \u2013 fonts, text colour &amp; barcode details"], [["cvGuides", "cvDpi"], "More options \u2013 guides &amp; resolution"], [["icFit", "icBg", "icCustom"], "More options \u2013 fit, background &amp; custom size"], [["dsSize", "dsDark", "dsCaps"], "More options \u2013 size, photo darkness &amp; capitals"], [["epLang", "epPub"], "More options \u2013 language &amp; publisher"], [["xrAspect", "xrMax", "xrLang"], "More options \u2013 page ratio, size limit &amp; language"]];
+  Object.keys(HOW).forEach(pid => {
+    const p = document.getElementById(pid); if (!p) return;
+    const d = document.createElement('details'); d.className = 'howto';
+    d.innerHTML = '<summary>📖 ' + HOW[pid][0] + '</summary>' + HOW[pid][1];
+    p.insertBefore(d, p.firstChild);
+  });
+  TUCKS.forEach(([ids, title]) => {
+    const set = [];
+    ids.forEach(id => { const e = document.getElementById(id); if (!e) return; const c = e.closest('.field') || e.closest('label') || e; if (!set.includes(c)) set.push(c); });
+    if (!set.length) return;
+    const d = document.createElement('details'); d.className = 'adv'; d.innerHTML = '<summary>⚙ ' + title + '</summary><div class="grid"></div>';
+    set[0].parentNode.insertBefore(d, set[0]); const g = d.querySelector('.grid'); set.forEach(c => g.appendChild(c));
+  });
+  // first visit: show the Check-tab guide open so beginners see it
+  const first = document.querySelector('#p-pre details.howto'); try { if (first && !localStorage.getItem('ahk_seen_help')) { first.open = true; localStorage.setItem('ahk_seen_help', '1'); } } catch (e) {}
+})();
+</script>
+<script>if("serviceWorker" in navigator&&location.protocol.startsWith("http")){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}</script>
+<script>
 /* ===== Cover Designer + start guide ===== */
 let dsImg = null;
 const DS_T = [
@@ -2636,6 +2706,5 @@ document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', 
 }));
 dsDraw();
 </script>
-<script>if("serviceWorker" in navigator&&location.protocol.startsWith("http")){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}</script>
 </body>
 </html>
