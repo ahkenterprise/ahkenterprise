@@ -1,1 +1,76 @@
-
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a2f17">
+<title>al-aman AYURCARE — Postnatal Maternity & Baby Care</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@600;700&family=Noto+Sans+Malayalam:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--gd:#0a2f17;--g:#155a2b;--leaf:#4c8c2b;--gold:#d9a521;--gl:#f3cf6a}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:'Plus Jakarta Sans','Noto Sans Malayalam',system-ui,sans-serif;color:#fff;-webkit-font-smoothing:antialiased;overflow-x:hidden;
+background:radial-gradient(circle at 85% 8%,rgba(217,165,33,.32),transparent 42%),radial-gradient(circle at 10% 95%,rgba(76,140,43,.6),transparent 52%),linear-gradient(160deg,var(--gd),var(--g) 70%,#1d6a2e)}
+body:before{content:"";position:fixed;inset:0;background-image:radial-gradient(rgba(255,255,255,.1) 1px,transparent 1px);background-size:22px 22px;opacity:.55;pointer-events:none}
+.ring{position:fixed;border-radius:50%;border:1px solid rgba(243,207,106,.28);pointer-events:none}
+.r1{width:420px;height:420px;right:-170px;top:-150px;box-shadow:0 0 0 44px rgba(255,255,255,.025),0 0 0 88px rgba(255,255,255,.02)}
+.r2{width:300px;height:300px;left:-130px;bottom:-110px;box-shadow:0 0 0 36px rgba(255,255,255,.025)}
+.wrap{position:relative;z-index:1;min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:calc(24px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
+.card{width:100%;max-width:440px;text-align:center;padding:34px 22px 26px;border-radius:30px;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.06));border:1px solid rgba(243,207,106,.4);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 30px 70px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.25);animation:rise .7s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.logo{width:124px;height:124px;margin:0 auto 18px;border-radius:50%;padding:5px;background:conic-gradient(from 200deg,var(--gl),var(--gold),#fff6d6,var(--gold),var(--gl));box-shadow:0 0 0 8px rgba(255,255,255,.08),0 14px 40px rgba(217,165,33,.35);animation:glow 3.5s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 12px rgba(255,255,255,.1),0 14px 54px rgba(243,207,106,.55)}}
+.lin{width:100%;height:100%;border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden;color:var(--g)}
+.lin img{width:100%;height:100%;object-fit:contain;display:none}
+.lin.has img{display:block}.lin.has svg{display:none}
+.name{font:700 clamp(2.4rem,11vw,3.2rem)/1 'Cormorant Garamond',Georgia,serif}
+.sub{margin-top:6px;font-size:.7rem;font-weight:700;letter-spacing:.42em;color:var(--gl);padding-left:.42em}
+.orn{display:flex;align-items:center;gap:10px;margin:16px auto;max-width:240px}
+.orn i{height:1px;flex:1;background:linear-gradient(90deg,transparent,var(--gl))}
+.orn i:last-child{transform:scaleX(-1)}
+.orn span{color:var(--gl)}
+.line{font-weight:600;font-size:1rem;letter-spacing:.01em}
+.ml{font-family:'Noto Sans Malayalam',sans-serif;font-weight:700;font-size:clamp(.98rem,4.2vw,1.15rem);color:var(--gl);margin-top:8px;line-height:1.6}
+.chips{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:18px 0 24px}
+.chips span{font-size:.72rem;font-weight:600;padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2)}
+.go{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:16px 20px;border-radius:16px;text-decoration:none;font-weight:700;font-size:1.02rem;color:#1a1500;background:linear-gradient(135deg,#f0c23a,var(--gold));box-shadow:0 12px 28px rgba(217,165,33,.45);overflow:hidden;transition:transform .2s,box-shadow .2s}
+.go:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(217,165,33,.55)}
+.go:active{transform:scale(.98)}
+.go:after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:shine 3.2s ease-in-out infinite}
+@keyframes shine{0%,55%{left:-60%}100%{left:130%}}
+.go b{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--gd);color:var(--gl);font-size:.95rem;transition:transform .2s}
+.go:hover b{transform:translateX(4px)}
+.addr{margin-top:20px;font-size:.78rem;color:rgba(255,255,255,.72)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+@media(max-width:340px){.card{padding:26px 16px 22px}.logo{width:104px;height:104px}}
+</style>
+</head>
+<body>
+<i class="ring r1"></i><i class="ring r2"></i>
+<main class="wrap">
+  <section class="card">
+    <div class="logo"><div class="lin" id="lin">
+      <img id="lg" alt="al-aman Ayurcare logo">
+      <svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 21c-4.5-3.2-8-6.8-8-11a5 5 0 0 1 8-4 5 5 0 0 1 8 4c0 4.2-3.5 7.8-8 11z"/><path d="M12 11c0-2.5 2-4.5 4.5-4.5M12 11c0-2.5-2-4.5-4.5-4.5"/></svg>
+    </div></div>
+    <h1 class="name">al-aman</h1>
+    <div class="sub">AYURCARE</div>
+    <div class="orn"><i></i><span>✦</span><i></i></div>
+    <p class="line">Postnatal Maternity &amp; Baby Care</p>
+    <p class="ml">അമ്മയ്ക്കും വേണം കുഞ്ഞിനോളം കരുതൽ</p>
+    <div class="chips"><span>🌿 Mother Care</span><span>👶 Newborn Care</span><span>🍲 Postpartum Meals</span></div>
+    <a class="go" href="alaman.html">Open Website <b>→</b></a>
+    <p class="addr">📍 Zamzam Arcade, Alampady — 671123, Kasaragod</p>
+  </section>
+</main>
+<script>
+(function(){
+  var img=document.getElementById('lg'),box=document.getElementById('lin'),list=['logo.png','logo.jpg','logo.jpeg'],i=0;
+  img.onload=function(){box.className='lin has'};
+  img.onerror=function(){i++;if(i<list.length)img.src=list[i]};
+  img.src=list[0];
+})();
+</script>
+</body>
+</html>
