@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b3319">
+<title>al-aman AYURCARE — Postnatal Maternity & Baby Care</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@600;700&family=Noto+Sans+Malayalam:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f6f0;--ink:#122618;--mut:#5a7260;--g:#155a2b;--gd:#0a2f17;--leaf:#4c8c2b;--gold:#d9a521;--gl:#f3cf6a;--gs:#fdf5dd;--bd:#dde7da;--soft:#eaf1e7;--red:#b91c1c;--rs:#fef2f2;--amb:#b45309;--as:#fffbeb;--ok:#15803d;--oks:#f0fdf4;--sh:0 12px 32px rgba(10,47,23,.12)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font-family:'Plus Jakarta Sans','Noto Sans Malayalam',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;overflow-x:hidden;width:100%;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:'Cormorant Garamond',Georgia,serif;line-height:1.1}
+img,video,iframe{max-width:100%}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 16px;border-radius:12px;border:1px solid transparent;font-family:inherit;font-weight:600;font-size:.88rem;cursor:pointer;text-decoration:none;white-space:nowrap;transition:.18s}
+.btn:active{transform:scale(.98)}
+.b1{background:linear-gradient(135deg,var(--g),var(--leaf));color:#fff;box-shadow:0 6px 16px rgba(21,90,43,.25)}
+.b2{background:linear-gradient(135deg,#e8b82e,var(--gold));color:var(--ink);font-weight:700}
+.b3{background:#fff;color:var(--g);border-color:var(--bd)}
+.b4{background:var(--as);color:var(--amb);border-color:#fde68a}
+.b5{background:var(--rs);color:var(--red);border-color:#fecaca}
+.sm{padding:7px 11px;font-size:.76rem;border-radius:9px}
+.mut{color:var(--mut)}.small{font-size:.8rem}
+
+header{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--bd);padding-top:env(safe-area-inset-top)}
+.hi{max-width:1100px;margin:auto;padding:8px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);user-select:none;min-width:0}
+.mark{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--g),var(--leaf));display:grid;place-items:center;color:#fff;box-shadow:0 6px 16px rgba(21,90,43,.28);flex:0 0 auto;overflow:hidden}
+.mark.has{background:#fff;border:1px solid var(--bd)}
+.mark img{width:100%;height:100%;object-fit:contain;display:none}
+.mark.has img{display:block}.mark.has svg{display:none}
+.bn{font:700 1.4rem 'Cormorant Garamond',serif;color:var(--g);line-height:1}
+.bs{font-size:.55rem;letter-spacing:.24em;font-weight:700;color:var(--leaf)}
+.ha{display:flex;gap:6px;flex:0 0 auto}
+
+.hero{background:radial-gradient(circle at 88% 8%,rgba(217,165,33,.3),transparent 45%),radial-gradient(circle at 8% 95%,rgba(76,140,43,.55),transparent 50%),linear-gradient(160deg,var(--gd),var(--g));color:#fff;padding:40px 16px 86px;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.09) 1px,transparent 1px);background-size:22px 22px;opacity:.6}
+.hero:after{content:"";position:absolute;right:-110px;top:-110px;width:300px;height:300px;border-radius:50%;border:1px solid rgba(243,207,106,.35);box-shadow:0 0 0 36px rgba(255,255,255,.03),0 0 0 72px rgba(255,255,255,.02)}
+.hw{max-width:1100px;margin:auto;position:relative;z-index:1}
+.tag{display:inline-block;background:rgba(255,255,255,.12);border:1px solid rgba(243,207,106,.45);padding:6px 13px;border-radius:99px;font-size:.72rem;font-weight:600;margin-bottom:16px;max-width:100%}
+.hero h1{font-size:clamp(2rem,9vw,3.9rem);max-width:700px;margin-bottom:12px;overflow-wrap:break-word}
+.hero h1 em{color:var(--gl)}
+.orn{display:flex;align-items:center;gap:10px;margin-bottom:12px;max-width:320px}
+.orn i{height:1px;flex:1;background:linear-gradient(90deg,var(--gl),transparent)}
+.orn span{color:var(--gl);font-size:.9rem}
+.ml{font-family:'Noto Sans Malayalam',sans-serif;font-weight:700;font-size:clamp(.98rem,4vw,1.2rem);color:var(--gl);margin-bottom:12px}
+.lead{color:rgba(255,255,255,.84);max-width:520px;font-size:.95rem}
+
+.qn{max-width:1100px;margin:-52px auto 0;padding:0 12px;position:relative;z-index:5}
+.qb{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;background:rgba(255,255,255,.96);border:1px solid var(--bd);border-radius:22px;padding:8px;box-shadow:var(--sh)}
+.q{border:1px solid transparent;background:linear-gradient(180deg,#fff,var(--soft));color:var(--g);font-family:inherit;font-weight:700;font-size:clamp(.6rem,2.7vw,.74rem);padding:9px 2px 8px;border-radius:15px;cursor:pointer;display:grid;gap:3px;justify-items:center;transition:.2s;min-width:0}
+.q span{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:1rem;background:#fff;box-shadow:inset 0 0 0 1px var(--bd);transition:.2s}
+.q:hover{border-color:var(--gold)}
+.q.on{background:linear-gradient(135deg,var(--gd),var(--g));color:#fff;box-shadow:0 8px 18px rgba(10,47,23,.3)}
+.q.on span{background:linear-gradient(135deg,#e8b82e,var(--gold));box-shadow:none}
+.panel{max-width:1100px;margin:14px auto 0;padding:0 12px}
+.pin{background:#fff;border:1px solid var(--bd);border-radius:22px;padding:20px 16px;box-shadow:var(--sh);border-top:3px solid var(--gold);animation:up .25s ease}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.pin h2{font-size:1.9rem;color:var(--g);margin-bottom:8px}
+.pin>p{color:var(--mut);font-size:.94rem}
+
+.fl{display:flex;gap:6px;overflow-x:auto;margin:12px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.fl::-webkit-scrollbar{display:none}
+.fl button{flex:0 0 auto;padding:6px 13px;border-radius:99px;border:1px solid var(--bd);background:#fff;color:var(--mut);font:600 .72rem inherit;font-family:inherit;cursor:pointer}
+.fl button.on{background:var(--g);color:#fff;border-color:var(--g)}
+.inc{background:var(--gs);color:#7c5800;border-radius:12px;padding:10px 14px;font-size:.78rem;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.plan{border:1px solid var(--bd);border-radius:16px;padding:13px;display:grid;gap:3px;background:linear-gradient(180deg,#fff,var(--bg));transition:.2s;min-width:0}
+.plan:hover{transform:translateY(-3px);box-shadow:var(--sh);border-color:#b7cfb2}
+.plan b{font:700 1.2rem 'Cormorant Garamond',serif}
+.price{font-size:1.3rem;font-weight:800;color:var(--g)}
+.plan .btn{margin-top:6px}
+
+.rat{position:relative;width:100%;padding-top:56.25%;background:var(--gd);border-radius:14px;overflow:hidden}
+.rat>*{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover}
+.rat .ph{display:grid;place-items:center;color:#fff;font-size:.82rem;text-align:center;padding:12px}
+.vl{display:grid;gap:14px;margin-top:12px}
+.vl p{font-weight:600;font-size:.85rem;margin-top:6px}
+.gal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.gi{border-radius:14px;overflow:hidden;border:1px solid var(--bd);cursor:pointer;background:#fff}
+.gi div{padding-top:75%;background-size:cover;background-position:center}
+.gi p{padding:8px 10px;font-size:.76rem;font-weight:600;line-height:1.3}
+.tg{display:grid;gap:10px;margin-top:12px}
+.tc{border:1px solid var(--bd);border-radius:16px;padding:16px;background:linear-gradient(180deg,#fff,var(--bg))}
+.st{color:var(--gold);letter-spacing:2px}
+.tc q{display:block;font-style:italic;font-size:.9rem;margin:6px 0 10px;quotes:none}
+.empty{padding:20px;text-align:center;color:var(--mut);border:1px dashed var(--bd);border-radius:14px;grid-column:1/-1}
+
+.bk{max-width:1100px;margin:26px auto 0;padding:0 12px;scroll-margin-top:70px}
+.bc{background:linear-gradient(135deg,var(--gd),var(--g));color:#fff;border-radius:24px;padding:22px 18px;box-shadow:var(--sh);position:relative;overflow:hidden;border:1px solid rgba(243,207,106,.35)}
+.bc h2{font-size:1.9rem;margin-bottom:4px;color:var(--gl)}
+.bf{display:grid;gap:10px;margin-top:14px}
+.bf label{font-size:.74rem;font-weight:700;opacity:.88;display:block;margin-bottom:3px}
+.bf input,.bf select{width:100%;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.12);color:#fff;font:inherit;font-size:16px;-webkit-appearance:none;appearance:none}
+.bf input::placeholder{color:rgba(255,255,255,.55)}
+.bf option{color:var(--ink)}
+.bf input:focus,.bf select:focus{outline:none;border-color:var(--gold)}
+footer{background:var(--gd);color:rgba(255,255,255,.8);margin-top:26px;padding:26px 16px calc(22px + env(safe-area-inset-bottom));text-align:center;font-size:.82rem;display:grid;gap:8px}
+footer a{color:var(--gl);text-decoration:none;font-weight:600}
+footer b{font:700 1.4rem 'Cormorant Garamond',serif;color:#fff}
+
+.mb{position:fixed;inset:0;z-index:70;background:rgba(10,25,15,.6);display:none;align-items:center;justify-content:center;padding:16px}
+.mb.open{display:flex}
+.mbox{width:100%;max-width:420px;background:#fff;border-radius:22px;padding:22px;max-height:92%;overflow:auto}
+.ab{position:fixed;inset:0;z-index:60;background:rgba(10,25,15,.58);display:none}
+.ab.open{display:block}
+.dr{position:absolute;top:0;right:0;bottom:0;width:100%;max-width:620px;background:var(--bg);display:flex;flex-direction:column}
+.dh{background:var(--gd);color:#fff;padding:12px 14px;padding-top:calc(12px + env(safe-area-inset-top));display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.dh .eb{color:var(--gl);font-size:.64rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+.db{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 14px 40px;display:flex;flex-direction:column;gap:12px}
+.db>*{flex:0 0 auto}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;background:#fff;padding:6px;border-radius:14px;border:1px solid var(--bd)}
+.tab{border:1px solid var(--bd);background:var(--bg);padding:9px 13px;border-radius:99px;font:700 .78rem inherit;font-family:inherit;color:var(--g);cursor:pointer;flex:1 1 auto;text-align:center}
+.tab.on{background:var(--g);color:#fff;border-color:var(--g)}
+.pc{background:#fff;border:1px solid var(--bd);border-radius:16px;padding:16px}
+.pc[hidden]{display:none}
+.pc h3{font-size:1.25rem;margin-bottom:10px}
+.fg{display:grid;gap:9px}
+.fg label{font-size:.74rem;font-weight:700;color:var(--mut);display:block;margin-bottom:3px}
+.fg input,.fg select,.fg textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--bd);font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+.fg textarea{min-height:76px}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+.ai{border:1px solid var(--bd);border-radius:12px;padding:12px;background:var(--bg);display:grid;gap:8px;margin-top:10px}
+.ai.blk{opacity:.7;border-style:dashed}
+.pill{font-size:.62rem;font-weight:700;padding:3px 8px;border-radius:99px;text-transform:uppercase}
+.pa{background:var(--oks);color:var(--ok)}.pbk{background:var(--rs);color:var(--red)}
+.pv{max-height:130px;border-radius:10px;border:1px solid var(--bd);margin-top:6px}
+.toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;transform:translate(-50%,24px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;font-size:.84rem;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:90;max-width:calc(100% - 32px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:340px){.ha .btn{padding:8px 10px}.bs{display:none}.grid{grid-template-columns:1fr}}
+@media(min-width:700px){.grid{grid-template-columns:repeat(3,1fr)}.gal{grid-template-columns:repeat(4,1fr)}.tg,.vl{grid-template-columns:repeat(2,1fr)}.bf{grid-template-columns:1fr 1fr}.bf .f{grid-column:1/-1}.pin{padding:30px}.hero{padding:60px 20px 100px}.qb{max-width:640px;margin:auto}}
+@media(min-width:1000px){.tg{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="hi">
+  <a href="#" class="brand" id="logo" aria-label="al-aman Ayurcare">
+    <div class="mark" id="mark"><img id="lg" alt=""><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21c-4.5-3.2-8-6.8-8-11a5 5 0 0 1 8-4 5 5 0 0 1 8 4c0 4.2-3.5 7.8-8 11z"/></svg></div>
+    <div><div class="bn">al-aman</div><div class="bs">AYURCARE</div></div>
+  </a>
+  <div class="ha"><a id="hCall" href="tel:+919895713313" class="btn b3 sm">📞 Call</a><a href="#book" class="btn b1 sm">Book</a></div>
+</div></header>
+
+<section class="hero"><div class="hw">
+  <span class="tag">🌿 Postnatal Care · Alampady, Kasaragod</span>
+  <h1>Gentle healing for mother, <em>warm care</em> for baby</h1>
+  <div class="orn"><i></i><span>✦</span></div>
+  <p class="ml">അമ്മയ്ക്കും വേണം കുഞ്ഞിനോളം കരുതൽ</p>
+  <p class="lead">A calm, hygienic, family-friendly sanctuary with nourishing meals and trained newborn care.</p>
+</div></section>
+
+<nav class="qn"><div class="qb" id="qb">
+  <button class="q" data-k="about"><span>🌿</span>About</button>
+  <button class="q" data-k="plans"><span>🛏️</span>Plans</button>
+  <button class="q" data-k="video"><span>🎬</span>Video</button>
+  <button class="q" data-k="gallery"><span>🖼️</span>Gallery</button>
+  <button class="q" data-k="reviews"><span>💬</span>Reviews</button>
+</div></nav>
+<div class="panel" id="panel" hidden></div>
+
+<section class="bk" id="book"><div class="bc">
+  <h2>Book your care plan</h2>
+  <p class="small" style="opacity:.88">Share your details — we'll confirm on WhatsApp.</p>
+  <form class="bf" onsubmit="book(event)">
+    <div><label>Mother's name</label><input id="bn" required placeholder="e.g., Fathimath Safa" autocomplete="name"></div>
+    <div><label>Mobile number</label><input id="bm" type="tel" required placeholder="+91 98XXX XXXXX" autocomplete="tel"></div>
+    <div class="f"><label>Plan</label><select id="bp"></select></div>
+    <div class="f"><button class="btn b2" type="submit" style="width:100%">💬 Book via WhatsApp</button></div>
+  </form>
+</div></section>
+
+<footer>
+  <b>al-aman AYURCARE</b>
+  <div>📍 Zamzam Arcade, Alampady — 671123, Kasaragod</div>
+  <div><a id="fWa" href="#" target="_blank" rel="noopener">WhatsApp</a> · <a id="fIg" href="#" target="_blank" rel="noopener">Instagram</a> · <a href="https://www.alamanayurcare.com" target="_blank" rel="noopener">alamanayurcare.com</a></div>
+  <div style="opacity:.55">© <span id="yr"></span> al-aman Ayurcare</div>
+</footer>
+
+<div id="lm" class="mb"><form class="mbox fg" onsubmit="login(event)">
+  <h3 style="font-size:1.5rem">Admin Login</h3>
+  <div><label>Name</label><input id="ln" required autocomplete="username"></div>
+  <div><label>Password</label><input id="lp" type="password" required autocomplete="current-password"></div>
+  <div class="row"><button class="btn b1" style="flex:1">Sign in</button><button type="button" class="btn b3" onclick="$('lm').classList.remove('open')">Cancel</button></div>
+</form></div>
+
+<div id="ab" class="ab"><div class="dr">
+  <div class="dh"><div><div class="eb">Super Admin</div><b>al-aman Ayurcare</b></div>
+    <div class="row"><button class="btn b4 sm" onclick="resetAll()">Reset</button><button class="btn b3 sm" onclick="logout()">Logout</button><button class="btn b3 sm" onclick="closeAdmin()">✕</button></div></div>
+  <div class="db">
+    <div class="tabs" id="tabs"></div>
+    <div id="a-about" class="pc"><h3>About</h3><form class="fg" onsubmit="saveAbout(event)">
+      <div><label>Heading</label><input id="atI" required></div><div><label>Text</label><textarea id="axI" rows="5" required></textarea></div>
+      <button class="btn b1 sm">Save</button></form></div>
+    <div id="a-video" class="pc" hidden><h3>Add video</h3><form class="fg" onsubmit="addVideo(event)">
+      <div><label>Title</label><input id="vt" required placeholder="e.g., Our inauguration"></div>
+      <div><label>YouTube / MP4 link</label><input id="vu" placeholder="https://youtu.be/…"></div>
+      <div><label>…or upload a video from your device</label><input id="vf" type="file" accept="video/*"></div>
+      <button class="btn b1 sm" id="vb">+ Add video</button></form><div id="vlist"></div></div>
+    <div id="a-gallery" class="pc" hidden><h3>Add gallery photo</h3><form class="fg" onsubmit="addPhoto(event)">
+      <div><label>Title</label><input id="gt" required></div>
+      <div><label>Category</label><select id="gc"><option>Events &amp; Inauguration</option><option>Mother &amp; Baby Suites</option><option>Postpartum Care</option><option>Nutritious Meals</option></select></div>
+      <div><label>Upload image — auto-compressed &amp; converted to a link</label><input id="gf" type="file" accept="image/*"></div>
+      <div id="gpv"></div>
+      <div><label>…or paste image URL</label><input id="gu"></div>
+      <div><label>Caption</label><input id="gp" required></div>
+      <button class="btn b1 sm" id="gb">+ Add photo</button></form><div id="gl"></div></div>
+    <div id="a-reviews" class="pc" hidden><h3 id="th">Add testimonial</h3><form class="fg" id="tf" onsubmit="saveTesti(event)">
+      <input type="hidden" id="ti">
+      <div><label>Name</label><input id="ta" required></div><div><label>Stay info</label><input id="tt" required placeholder="21 Days • Double Room AC"></div>
+      <div><label>Rating</label><select id="tr"><option value="5">★★★★★</option><option value="4">★★★★☆</option><option value="3">★★★☆☆</option></select></div>
+      <div><label>Visibility</label><select id="ts"><option value="active">Visible</option><option value="blocked">Blocked</option></select></div>
+      <div><label>Testimonial</label><textarea id="tq" required></textarea></div>
+      <div class="row"><button class="btn b1 sm" id="tb">+ Add</button><button type="button" class="btn b3 sm" onclick="clearTesti()">Clear</button></div></form>
+      <div id="tl"></div></div>
+    <div id="a-contact" class="pc" hidden><h3>Contact &amp; logo</h3><form class="fg" onsubmit="saveContact(event)">
+      <div><label>Phone</label><input id="cp" required></div><div><label>WhatsApp (digits with country code)</label><input id="cw" required></div><div><label>Instagram URL</label><input id="ci" type="url" required></div>
+      <button class="btn b1 sm">Save</button></form>
+      <hr style="border:0;border-top:1px solid var(--bd);margin:14px 0">
+      <div class="fg"><div><label>Logo (auto-loads <b>logo.png</b> next to this file; or upload here)</label><input id="lf" type="file" accept="image/*"></div>
+      <div class="row"><button type="button" class="btn b3 sm" onclick="clearLogo()">Remove uploaded logo</button></div></div></div>
+  </div>
+</div></div>
+<div id="toast" class="toast"></div>
+
+<script>
+var $=function(id){return document.getElementById(id)};
+var esc=function(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')};
+var inr=function(n){return '₹'+Number(n).toLocaleString('en-IN')};
+var clone=function(o){return JSON.parse(JSON.stringify(o))};
+function toast(m){var e=$('toast');e.textContent=m;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(function(){e.classList.remove('show')},2400)}
+
+/* safe storage (works even if localStorage is blocked) */
+var mem={};
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return mem[k]||null}}
+function lsSet(k,v){try{localStorage.setItem(k,v);return true}catch(e){if(e&&/quota/i.test(e.name||'')){toast('Storage full — remove some photos');return false}mem[k]=v;return true}}
+var authed=false;
+function getAuth(){try{return sessionStorage.getItem('aman_auth')==='1'}catch(e){return authed}}
+function setAuth(v){authed=v;try{v?sessionStorage.setItem('aman_auth','1'):sessionStorage.removeItem('aman_auth')}catch(e){}}
+
+/* IndexedDB for uploaded video files */
+function idb(){return new Promise(function(res,rej){if(!window.indexedDB)return rej();var r=indexedDB.open('alaman',1);r.onupgradeneeded=function(){r.result.createObjectStore('v')};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej()}})}
+function idbRun(m,fn){return idb().then(function(d){return new Promise(function(res,rej){var t=d.transaction('v',m),q=fn(t.objectStore('v'));t.oncomplete=function(){res(q&&q.result)};t.onerror=function(){rej()}})})}
+
+var ROOMS=[['double-ac','Double','AC','DOUBLE',3250],['double-non','Double','Non-AC','DOUBLE',3000],['single-ac','Single','AC','SINGLE',2000],['single-non','Single','Non-AC','SINGLE',1750]];
+var PK=[];ROOMS.forEach(function(r){[14,21,27].forEach(function(d){PK.push({id:r[0]+'-'+d,room:r[1]+' Room · '+r[2],ac:r[2],cat:r[3],days:d,price:r[4]*d})})});
+var FL=[['ALL','All'],['DOUBLE','Double'],['SINGLE','Single'],['AC','AC'],['Non-AC','Non-AC']];
+
+function art(t,s,a,b){var v='<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></linearGradient></defs><rect width="800" height="600" fill="url(#g)"/><circle cx="670" cy="110" r="150" fill="#fff" opacity=".1"/><text x="60" y="290" fill="#fff" font-family="Georgia,serif" font-size="44" font-weight="700">'+esc(t)+'</text><text x="60" y="340" fill="#fff" opacity=".85" font-family="Arial" font-size="22">'+esc(s)+'</text><text x="60" y="520" fill="#f3cf6a" font-family="Arial" font-size="16" font-weight="700">al-aman AYURCARE</text></svg>';return 'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(v)}
+
+var DEF={filter:'ALL',auth:{name:'admin',pass:'ayurcare2024'},logo:'',
+about:{title:'A calm sanctuary for mother & newborn',text:'al-aman Ayurcare is a postnatal maternity and baby care centre in Alampady, Kasaragod. We blend traditional Ayurvedic wisdom with modern comfort so mothers recover gently, while newborns receive attentive, hygienic care from trained caregivers — from nourishing meals to peaceful recovery suites.'},
+videos:[],
+social:{phone:'+91 9895 713 313',wa:'919895713313',ig:'https://www.instagram.com/'},
+gallery:[{id:'g1',title:'Inauguration & Health Camp',cat:'Events & Inauguration',cap:'Welcoming our community and our first happy client.',img:art('Grand Opening','Community celebration','#155a2b','#4c8c2b')},
+{id:'g2',title:'Recovery Suites',cat:'Mother & Baby Suites',cap:'AC and Non-AC single & double rooms.',img:art('Recovery Suites','Calm & hygienic spaces','#1e6b34','#8f7216')},
+{id:'g3',title:'Postpartum Meals',cat:'Nutritious Meals',cap:'Wholesome meals for maternal strength.',img:art('Nutritious Meals','Food crafted for healing','#2d6a27','#d9a521')},
+{id:'g4',title:'Mother & Newborn Care',cat:'Postpartum Care',cap:'Dedicated, attentive support.',img:art('Newborn Care','Round-the-clock warmth','#0a2f17','#4c8c2b')}],
+testi:[{id:'t1',author:'Fathimath Safa',tag:'First Happy Client • Alampady',rating:5,status:'active',quote:'Being one of the first families cared for here felt so comforting. The care for mother and baby, nutritious meals and peaceful stay made recovery effortless.'},
+{id:'t2',author:'Amina & Family',tag:'21 Days • Double Room AC',rating:5,status:'active',quote:'Every detail focused on rest, hygiene and genuine warmth. Booking was simple and the team stayed attentive throughout.'},
+{id:'t3',author:'Reshma Nair',tag:'14 Days • Single Room AC',rating:5,status:'active',quote:'Quiet surroundings, nourishing meals and caring support for my newborn. A reassuring place for postnatal recovery.'}]};
+var SK='alaman_ayurcare_v5';
+var S=load(),open=null,pendImg=null,urls=[];
+function load(){try{var p=JSON.parse(lsGet(SK));if(!p)return clone(DEF);var d=clone(DEF);for(var k in p)d[k]=p[k];d.about=Object.assign({},DEF.about,p.about);d.social=Object.assign({},DEF.social,p.social);if(!Array.isArray(d.videos))d.videos=[];return d}catch(e){return clone(DEF)}}
+function save(){return lsSet(SK,JSON.stringify(S))}
+
+/* quick nav + panel */
+$('qb').onclick=function(e){var b=e.target.closest('.q');if(b)show(b.getAttribute('data-k'))};
+function show(k){open=open===k?null:k;var bs=document.querySelectorAll('.q');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].getAttribute('data-k')===open);var p=$('panel');urls.forEach(function(u){URL.revokeObjectURL(u)});urls=[];if(!open){p.hidden=true;return}p.hidden=false;p.innerHTML='<div class="pin">'+VIEWS[open]()+'</div>';if(open==='video')hydrate();p.scrollIntoView({behavior:'smooth',block:'nearest'})}
+function isFile(u){return /\.(mp4|webm|ogg|mov|m4v)(\?|$)/i.test(u)}
+function embed(u){var m=u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/))([\w-]{11})/);return m?'https://www.youtube.com/embed/'+m[1]:u}
+function vhtml(v){var inner;if(v.kind==='file')inner='<video controls playsinline preload="metadata" data-vid="'+v.id+'"></video>';else if(isFile(v.url))inner='<video controls playsinline preload="metadata" src="'+esc(v.url)+'"></video>';else inner='<iframe loading="lazy" allowfullscreen title="'+esc(v.title)+'" src="'+esc(embed(v.url))+'"></iframe>';return '<div><div class="rat">'+inner+'</div><p>'+esc(v.title)+'</p></div>'}
+function hydrate(){var els=document.querySelectorAll('[data-vid]');Array.prototype.forEach.call(els,function(el){idbRun('readonly',function(s){return s.get(el.getAttribute('data-vid'))}).then(function(b){if(b){var u=URL.createObjectURL(b);urls.push(u);el.src=u}else el.parentNode.innerHTML='<div class="ph">Video not found on this device</div>'}).catch(function(){el.parentNode.innerHTML='<div class="ph">Video unavailable</div>'})})}
+var VIEWS={
+about:function(){return '<h2>'+esc(S.about.title)+'</h2><p>'+esc(S.about.text)+'</p>'},
+plans:function(){var f=S.filter,l=PK.filter(function(p){return f==='ALL'||((f==='DOUBLE'||f==='SINGLE')?p.cat===f:p.ac===f)});
+return '<h2>Room plans</h2><div class="inc">✓ Every plan includes mother &amp; baby care, nourishing postpartum meals and rest &amp; recovery support.</div><div class="fl">'+FL.map(function(x){return '<button class="'+(f===x[0]?'on':'')+'" onclick="setF(\''+x[0]+'\')">'+x[1]+'</button>'}).join('')+'</div><div class="grid">'+l.map(function(p){return '<div class="plan"><span class="small mut">'+p.room+'</span><b>'+p.days+' days</b><div class="price">'+inr(p.price)+'</div><div class="small mut">≈ '+inr(p.price/p.days)+' / day</div><button class="btn b1 sm" onclick="pick(\''+p.id+'\')">Select</button></div>'}).join('')+'</div>'},
+video:function(){return '<h2>Our story</h2><div class="vl">'+(S.videos.map(vhtml).join('')||'<div class="rat"><div class="ph">No videos added yet.</div></div>')+'</div>'},
+gallery:function(){return '<h2>Gallery</h2><div class="gal">'+(S.gallery.map(function(g){return '<div class="gi" onclick="zoom(\''+g.id+'\')"><div style="background-image:url(\''+esc(g.img)+'\')"></div><p>'+esc(g.title)+'</p></div>'}).join('')||'<div class="empty">No photos yet.</div>')+'</div>'},
+reviews:function(){var v=S.testi.filter(function(t){return t.status!=='blocked'});return '<h2>Mothers\' stories</h2><div class="tg">'+(v.map(function(t){return '<div class="tc"><div class="st">'+'★'.repeat(t.rating)+'☆'.repeat(5-t.rating)+'</div><q>“'+esc(t.quote)+'”</q><b class="small">'+esc(t.author)+'</b><div class="small mut">'+esc(t.tag)+'</div></div>'}).join('')||'<div class="empty">No testimonials displayed right now.</div>')+'</div>'}};
+function setF(f){S.filter=f;save();$('panel').firstChild.innerHTML=VIEWS.plans()}
+function zoom(id){var g=S.gallery.filter(function(x){return x.id===id})[0];if(!g)return;var w=window.open('','_blank');if(w)w.document.write('<title>'+esc(g.title)+'</title><meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0;background:#111;display:grid;place-items:center;min-height:100vh"><img src="'+esc(g.img)+'" style="max-width:96vw;max-height:92vh;border-radius:12px">')}
+function pick(id){$('bp').value=id;$('book').scrollIntoView({behavior:'smooth'});setTimeout(function(){$('bn').focus({preventScroll:true})},500)}
+
+/* booking, links, logo */
+function links(){var t='tel:'+S.social.phone.replace(/\s/g,'');$('hCall').href=t;$('fWa').href='https://wa.me/'+S.social.wa.replace(/\D/g,'')+'?text='+encodeURIComponent('Hello al-aman Ayurcare, I would like to enquire about postnatal care packages.');$('fIg').href=S.social.ig||'#'}
+function book(e){e.preventDefault();var p=PK.filter(function(x){return x.id===$('bp').value})[0]||PK[0];var t=['Hello al-aman Ayurcare, I would like to book a plan:','• Name: '+$('bn').value.trim(),'• Mobile: '+$('bm').value.trim(),'• Package: '+p.room+' ('+p.days+' days — '+inr(p.price)+')'].join('\n');window.open('https://wa.me/'+S.social.wa.replace(/\D/g,'')+'?text='+encodeURIComponent(t),'_blank','noopener');toast('Opening WhatsApp…')}
+function logo(){var i=$('lg'),m=$('mark');m.classList.remove('has');i.onload=function(){m.classList.add('has')};i.onerror=function(){m.classList.remove('has')};i.src=S.logo||'logo.png'}
+
+/* admin access: tap logo 5x */
+var taps=0,tt;$('logo').onclick=function(e){e.preventDefault();taps++;clearTimeout(tt);tt=setTimeout(function(){taps=0},1600);if(taps>=5){taps=0;if(getAuth())openAdmin();else{$('ln').value='';$('lp').value='';$('lm').classList.add('open');setTimeout(function(){$('ln').focus()},100)}}};
+function login(e){e.preventDefault();var a=DEF.auth;if($('ln').value.trim()===a.name&&$('lp').value===a.pass){setAuth(true);$('lm').classList.remove('open');openAdmin()}else{toast('Incorrect name or password');$('lp').value=''}}
+function logout(){setAuth(false);closeAdmin()}
+var TABS=[['about','🌿 About'],['video','🎬 Video'],['gallery','🖼️ Gallery'],['reviews','💬 Testimonials'],['contact','⚙️ Contact & Logo']];
+function tab(k){TABS.forEach(function(t){$('a-'+t[0]).hidden=t[0]!==k});$('tabs').innerHTML=TABS.map(function(t){return '<button class="tab '+(t[0]===k?'on':'')+'" onclick="tab(\''+t[0]+'\')">'+t[1]+'</button>'}).join('')}
+function openAdmin(){$('atI').value=S.about.title;$('axI').value=S.about.text;$('cp').value=S.social.phone;$('cw').value=S.social.wa;$('ci').value=S.social.ig;lists();tab('video');$('ab').classList.add('open');document.body.style.overflow='hidden'}
+function closeAdmin(){$('ab').classList.remove('open');document.body.style.overflow=''}
+function refresh(){if(open){var k=open;open=null;show(k)}lists()}
+function saveAbout(e){e.preventDefault();S.about={title:$('atI').value.trim(),text:$('axI').value.trim()};save();refresh();toast('About updated')}
+function saveContact(e){e.preventDefault();S.social={phone:$('cp').value.trim()||DEF.social.phone,wa:$('cw').value.trim()||DEF.social.wa,ig:$('ci').value.trim()||DEF.social.ig};save();links();toast('Contact updated')}
+
+/* image compression → link (data URL) */
+function squash(f,max,q,type){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){var i=new Image();i.onload=function(){var w=i.width,h=i.height;if(w>max||h>max){var s=max/Math.max(w,h);w=Math.round(w*s);h=Math.round(h*s)}var c=document.createElement('canvas');c.width=w;c.height=h;var x=c.getContext('2d');if(type!=='image/png'){x.fillStyle='#fff';x.fillRect(0,0,w,h)}x.drawImage(i,0,0,w,h);var out=c.toDataURL(type||'image/jpeg',q);while(type!=='image/png'&&out.length>280000&&q>.35){q-=.1;out=c.toDataURL('image/jpeg',q)}res(out)};i.onerror=rej;i.src=r.result};r.onerror=rej;r.readAsDataURL(f)})}
+var kb=function(u){return Math.round((u.split(',')[1]||'').length*.75/1024)};
+$('gf').onchange=function(e){var f=e.target.files[0];pendImg=null;$('gpv').innerHTML='';if(!f)return;$('gpv').innerHTML='<span class="small mut">Compressing…</span>';squash(f,1100,.72).then(function(u){pendImg=u;$('gu').value='';$('gpv').innerHTML='<img class="pv" src="'+u+'" alt=""><div class="small mut">Compressed to ~'+kb(u)+' KB and converted to a link — ready to save.</div>'}).catch(function(){$('gpv').innerHTML='';toast('Could not read image')})};
+function addPhoto(e){e.preventDefault();var t=$('gt').value.trim(),c=$('gp').value.trim(),img=pendImg||$('gu').value.trim()||art(t,c,'#155a2b','#4c8c2b');S.gallery.unshift({id:'g'+Date.now(),title:t,cat:$('gc').value,cap:c,img:img});if(save()){e.target.reset();pendImg=null;$('gpv').innerHTML='';refresh();toast('Photo added')}else S.gallery.shift()}
+function delPhoto(id){if(!confirm('Delete this photo?'))return;S.gallery=S.gallery.filter(function(g){return g.id!==id});save();refresh();toast('Photo removed')}
+
+/* logo upload */
+$('lf').onchange=function(e){var f=e.target.files[0];if(!f)return;squash(f,320,.9,'image/png').then(function(u){S.logo=u;if(save()){logo();toast('Logo saved')}}).catch(function(){toast('Could not read image')})};
+function clearLogo(){S.logo='';save();logo();toast('Using logo.png if present')}
+
+/* videos: link or device upload */
+function addVideo(e){e.preventDefault();var t=$('vt').value.trim(),u=$('vu').value.trim(),f=$('vf').files[0],id='v'+Date.now();if(!u&&!f){toast('Add a link or choose a video');return}
+var b=$('vb');if(f){b.disabled=true;b.textContent='Saving video…';idbRun('readwrite',function(s){return s.put(f,id)}).then(function(){S.videos.push({id:id,title:t,kind:'file',url:''});save();done()}).catch(function(){toast('This browser cannot store video files — use a link');b.disabled=false;b.textContent='+ Add video'})}else{S.videos.push({id:id,title:t,kind:'link',url:u});save();done()}
+function done(){b.disabled=false;b.textContent='+ Add video';e.target.reset();refresh();toast('Video added')}}
+function delVideo(id){if(!confirm('Delete this video?'))return;var v=S.videos.filter(function(x){return x.id===id})[0];S.videos=S.videos.filter(function(x){return x.id!==id});save();if(v&&v.kind==='file')idbRun('readwrite',function(s){return s.delete(id)}).catch(function(){});refresh();toast('Video removed')}
+
+/* testimonials admin: edit / block / delete */
+function saveTesti(e){e.preventDefault();var id=$('ti').value,d={author:$('ta').value.trim(),tag:$('tt').value.trim(),rating:+$('tr').value,status:$('ts').value,quote:$('tq').value.trim()};
+if(id){S.testi=S.testi.map(function(t){return t.id===id?Object.assign({},t,d):t});toast('Testimonial updated')}else{S.testi.unshift(Object.assign({id:'t'+Date.now()},d));toast('Testimonial added')}save();clearTesti();refresh()}
+function editTesti(id){var t=S.testi.filter(function(x){return x.id===id})[0];if(!t)return;$('ti').value=t.id;$('ta').value=t.author;$('tt').value=t.tag;$('tr').value=t.rating;$('ts').value=t.status;$('tq').value=t.quote;$('th').textContent='Edit testimonial';$('tb').textContent='Save changes';$('th').scrollIntoView({behavior:'smooth'})}
+function blockTesti(id){S.testi=S.testi.map(function(t){return t.id===id?Object.assign({},t,{status:t.status==='blocked'?'active':'blocked'}):t});save();refresh();toast('Visibility changed')}
+function delTesti(id){if(!confirm('Delete this testimonial permanently?'))return;S.testi=S.testi.filter(function(t){return t.id!==id});save();if($('ti').value===id)clearTesti();refresh();toast('Testimonial deleted')}
+function clearTesti(){$('tf').reset();$('ti').value='';$('th').textContent='Add testimonial';$('tb').textContent='+ Add'}
+function lists(){
+$('tl').innerHTML=S.testi.map(function(t){var b=t.status==='blocked';return '<div class="ai '+(b?'blk':'')+'"><div><div class="row" style="align-items:center"><b class="small">'+esc(t.author)+'</b><span class="pill '+(b?'pbk':'pa')+'">'+(b?'Blocked':'Active')+'</span></div><div class="small mut">'+esc(t.tag)+' · '+t.rating+'★</div><div class="small" style="margin-top:4px">“'+esc(t.quote)+'”</div></div><div class="row"><button class="btn b3 sm" onclick="editTesti(\''+t.id+'\')">✏️ Edit</button><button class="btn b4 sm" onclick="blockTesti(\''+t.id+'\')">'+(b?'✔ Unblock':'🚫 Block')+'</button><button class="btn b5 sm" onclick="delTesti(\''+t.id+'\')">🗑 Delete</button></div></div>'}).join('')||'<div class="empty" style="margin-top:10px">No testimonials yet.</div>';
+$('gl').innerHTML=S.gallery.map(function(g){return '<div class="ai"><div class="row" style="flex-wrap:nowrap;align-items:center"><img src="'+esc(g.img)+'" alt="" style="width:52px;height:52px;object-fit:cover;border-radius:8px"><div><b class="small">'+esc(g.title)+'</b><div class="small mut">'+esc(g.cat)+'</div></div></div><div class="row"><button class="btn b5 sm" onclick="delPhoto(\''+g.id+'\')">🗑 Delete</button></div></div>'}).join('');
+$('vlist').innerHTML=S.videos.map(function(v){return '<div class="ai"><div><b class="small">'+esc(v.title)+'</b><div class="small mut">'+(v.kind==='file'?'Uploaded video':esc(v.url))+'</div></div><div class="row"><button class="btn b5 sm" onclick="delVideo(\''+v.id+'\')">🗑 Delete</button></div></div>'}).join('')}
+function resetAll(){if(!confirm('Restore all default content?'))return;S.videos.forEach(function(v){if(v.kind==='file')idbRun('readwrite',function(s){return s.delete(v.id)}).catch(function(){})});S=clone(DEF);save();init();refresh();openAdmin();toast('Defaults restored')}
+
+function init(){$('yr').textContent=new Date().getFullYear();$('bp').innerHTML=PK.map(function(p){return '<option value="'+p.id+'">'+p.room+' — '+p.days+' days ('+inr(p.price)+')</option>'}).join('');links();logo()}
+init();
+</script>
+</body>
+</html>
