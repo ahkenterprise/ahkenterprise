@@ -70,7 +70,8 @@ input[type="checkbox"] { width:auto; transform:scale(1.3); margin-right:8px; cur
   flex:1 0 280px; max-width:380px; scroll-snap-align:center;
   align-self:flex-start; height:max-content;
 }
-.cover-wrapper { position:relative; width:100%; height:230px; background:#e9eee9; overflow:hidden; }
+/* FIX: Ensure full cover is visible */
+.cover-wrapper { position:relative; width:100%; height:230px; background:#fff; overflow:hidden; display:flex; align-items:center; justify-content:center; }
 .cover-wrapper .cover { width:100%; height:100%; object-fit:contain; display:block; }
 .cover-placeholder { height:100%; display:grid; place-items:center; padding:20px; text-align:center; background:#e3ebe5; color:#245b45; font:bold 23px Georgia,serif; }
 .cover-layer { position:absolute; inset:0; width:100%; height:100%; }
@@ -733,25 +734,6 @@ googleProvider.setCustomParameters({ prompt: "select_account" });
 
 window._db = db;
 
-// --- URL PARAMETER HANDLER (FOR DEEP LINKING) ---
-window.addEventListener("DOMContentLoaded", () => {
-  const params = new URLSearchParams(window.location.search);
-  const bookId = params.get('book');
-  
-  if (bookId) {
-    // Wait 1.5 seconds to ensure Firebase has loaded and rendered the books
-    setTimeout(() => {
-      const b = data.books.find(x => x.id === bookId);
-      if (b) {
-        openReviews(bookId);
-      } else {
-        console.warn("Book not found for ID:", bookId);
-      }
-    }, 1500);
-  }
-});
-// ------------------------------------------------
-
 const ADMIN_EMAIL = "ahkpbd@gmail.com";
 const ADMIN_TIMEOUT_MS = 30 * 60 * 1000;
 const COMMENT_COOLDOWN_MS = 30 * 1000;
@@ -815,6 +797,8 @@ let currentUser = null;
 let _isClaimAdmin = false;
 let _adminTimeoutTimer = null;
 let _lastCommentAt = 0;
+
+let deepLinkOpened = false;
 
 function loadCache() {
   try {
@@ -1129,6 +1113,19 @@ function startLiveSync() {
       renderAdminBooks();
       flashSync("☁ Catalogue updated");
       firestoreReady = true;
+      
+      // === DEEP LINK HANDLER ===
+      // Check URL for ?book=ID, and if found, open it automatically
+      const params = new URLSearchParams(window.location.search);
+      const bookId = params.get('book');
+      if (bookId && !deepLinkOpened) {
+        const book = data.books.find(x => x.id === bookId);
+        if (book) {
+          deepLinkOpened = true;
+          setTimeout(() => openReviews(bookId), 300);
+        }
+      }
+      // ========================
     },
     err => {
       console.warn("Books listen error:", err);
