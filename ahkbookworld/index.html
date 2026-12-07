@@ -251,7 +251,7 @@ html{width:100%;overflow-x:hidden}body{width:100%;max-width:100vw;overflow-x:hid
 <div class="row"><label>Auto rotate</label><input type="checkbox" id="rAuto"></div>
 <div class="row"><label>Speed (sec / turn)</label><input type="range" id="rSpd" min="5" max="120" step="1"><span id="rSv"></span></div>
 <div class="row"><label>Direction</label><select id="rDir"><option value="1">Clockwise</option><option value="-1">Anti-clockwise</option></select></div>
-<div class="row"><label>Card size</label><input type="range" id="rSz" min="100" max="220" step="10"></div>
+<div class="row"><label>Card size</label><input type="range" id="rSz" min="100" max="380" step="10"></div>
 <div class="row"><label>Pause on touch/hover</label><input type="checkbox" id="rPause"></div>
 <button class="b g" id="dl">Download gallery.json</button><button class="b g" id="rSave">Save rotation</button><button class="b" id="lo">Logout</button><button class="b r" id="close">Close</button>
 </div></div>
@@ -314,7 +314,7 @@ for(i=0;i<8;i++)hash[i]=(hash[i]+old[i])|0}
 for(i=0;i<8;i++)for(j=3;j+1;j--){var b=(hash[i]>>(j*8))&255;res+=((b<16)?0:'')+b.toString(16)}return res}
 function hx(t){return sha256(unescape(encodeURIComponent(t)))}
 var $=function(i){return document.getElementById(i)};
-var imgs=[],cfg={auto:true,spd:30,dir:1,size:150,pause:true},db=null,ang=0,paused=false,lbOpen=false,idb=null;
+var imgs=[],cfg={auto:true,spd:30,dir:1,size:230,pause:true},db=null,ang=0,paused=false,lbOpen=false,idb=null;
 function lsGet(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 // IndexedDB draft (admin device only; big quota)
@@ -337,9 +337,9 @@ function compress(file){return new Promise(function(res,rej){var im=new Image(),
   im.onload=function(){var m=800,r=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);
     c.getContext('2d').drawImage(im,0,0,c.width,c.height);var q=.8,d=c.toDataURL('image/jpeg',q);while(d.length>120000&&q>.3){q-=.1;d=c.toDataURL('image/jpeg',q)}res(d)};
   im.onerror=function(){rej()};im.src=u})}
-function render(){
+function render(){if(cfg.size===150)cfg.size=230;
   var ring=$('ring'),g=$('gal');ring.innerHTML='';$('galw').className=imgs.length?'galw on':'galw';if(!imgs.length)return;
-  var n=imgs.length,w=Math.min(cfg.size,Math.round(window.innerWidth*0.36)),h=Math.round(w*1.33),slots=Math.max(n,5),step=360/slots,rad=Math.round((w/2+10)/Math.tan(Math.PI/slots));
+  var n=imgs.length,w=Math.min(cfg.size,Math.round(window.innerWidth*0.54)),h=Math.round(w*1.33),slots=Math.max(n,5),step=360/slots,rad=Math.round((w/2+10)/Math.tan(Math.PI/slots));
   g.style.height=(h+50)+'px';ring.style.width=w+'px';ring.style.height=h+'px';ring.style.marginLeft=(-w/2)+'px';ring.setAttribute('data-rad',rad);ring.setAttribute('data-step',step);shown=0;$('cur').style.display='block';
   imgs.forEach(function(o,i){var c=document.createElement('div');c.className='card';var t='rotateY('+(i*step)+'deg) translateZ('+rad+'px)';c.style.webkitTransform=t;c.style.transform=t;
     var im=document.createElement('img');im.src=o.src;im.alt='Book';c.appendChild(im);c.onclick=function(){$('lbi').src=o.src;$('lbn').textContent=(i+1)+'/'+n;$('lba').setAttribute('href',o.link||('ahkbw.html?book='+(i+1)));$('lb').classList.add('on');lbOpen=true};ring.appendChild(c)})}
