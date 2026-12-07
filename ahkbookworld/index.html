@@ -209,7 +209,7 @@ html{width:100%;overflow-x:hidden}body{width:100%;max-width:100vw;overflow-x:hid
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0;font-size:14px}
 .row input[type=range]{flex:1}.row select{padding:6px}
 .msg{font-size:13px;color:var(--muted);margin:6px 0}
-</style>
+.cur{display:none;margin:-22px 0 28px;font-weight:bold;letter-spacing:2px;color:var(--accent);font-size:18px}.cur b{color:var(--gold)}</style>
 </head>
 <body>
 
@@ -221,7 +221,7 @@ html{width:100%;overflow-x:hidden}body{width:100%;max-width:100vw;overflow-x:hid
     <img id="mainLogo" src="logo.png" alt="Abdul Hameed Kunhi Logo">
   </div>
 
-  <h1>Abdul Hameed Kunhi</h1>
+  
   <div class="tagline">Discover. Learn. Grow.</div>
   
   <p class="description">
@@ -230,6 +230,7 @@ html{width:100%;overflow-x:hidden}body{width:100%;max-width:100vw;overflow-x:hid
 
   <!-- ROTATING GALLERY -->
   <div class="galw" id="galw"><div class="gal" id="gal"><div class="ring" id="ring"></div></div></div>
+<div class="cur" id="cur"></div>
 
   <!-- LINK TO YOUR APP -->
   <a href="ahkbw.html" class="enter-btn">
@@ -255,7 +256,7 @@ html{width:100%;overflow-x:hidden}body{width:100%;max-width:100vw;overflow-x:hid
 <button class="b g" id="dl">Download gallery.json</button><button class="b g" id="rSave">Save rotation</button><button class="b" id="lo">Logout</button><button class="b r" id="close">Close</button>
 </div></div>
 <footer>
-  &copy; 2024 Abdul Hameed Kunhi. All rights reserved.
+  &copy; 2026 Abdul Hameed Kunhi. All rights reserved.
 </footer>
 
 <script>
@@ -339,12 +340,12 @@ function compress(file){return new Promise(function(res,rej){var im=new Image(),
 function render(){
   var ring=$('ring'),g=$('gal');ring.innerHTML='';$('galw').className=imgs.length?'galw on':'galw';if(!imgs.length)return;
   var n=imgs.length,w=Math.min(cfg.size,Math.round(window.innerWidth*0.36)),h=Math.round(w*1.33),slots=Math.max(n,5),step=360/slots,rad=Math.round((w/2+10)/Math.tan(Math.PI/slots));
-  g.style.height=(h+50)+'px';ring.style.width=w+'px';ring.style.height=h+'px';ring.style.marginLeft=(-w/2)+'px';ring.setAttribute('data-rad',rad);
+  g.style.height=(h+50)+'px';ring.style.width=w+'px';ring.style.height=h+'px';ring.style.marginLeft=(-w/2)+'px';ring.setAttribute('data-rad',rad);ring.setAttribute('data-step',step);shown=0;$('cur').style.display='block';
   imgs.forEach(function(o,i){var c=document.createElement('div');c.className='card';var t='rotateY('+(i*step)+'deg) translateZ('+rad+'px)';c.style.webkitTransform=t;c.style.transform=t;
     var im=document.createElement('img');im.src=o.src;im.alt='Book';c.appendChild(im);var nb=document.createElement('div');nb.className='num';nb.textContent=(i+1)+'/'+n;c.appendChild(nb);c.onclick=function(){$('lbi').src=o.src;$('lbn').textContent=(i+1)+'/'+n;$('lba').setAttribute('href',o.link||('ahkbw.html?book='+(i+1)));$('lb').classList.add('on');lbOpen=true};ring.appendChild(c)})}
-var last=0,raf=window.requestAnimationFrame||window.webkitRequestAnimationFrame||function(f){setTimeout(function(){f(Date.now())},16)};
+var shown=0,last=0,raf=window.requestAnimationFrame||window.webkitRequestAnimationFrame||function(f){setTimeout(function(){f(Date.now())},16)};
 function tick(t){var dt=Math.min(.1,(t-last)/1000);last=t;if(cfg.auto&&!paused&&!lbOpen&&imgs.length>1)ang=(ang+cfg.dir*360/cfg.spd*dt)%360;
-  var r=$('ring'),tr='translateZ(-'+(r.getAttribute('data-rad')||0)+'px) rotateY('+(-ang)+'deg)';r.style.webkitTransform=tr;r.style.transform=tr;raf(tick)}
+  var r=$('ring');if(imgs.length){var st=+r.getAttribute('data-step')||72,a=((ang%360)+360)%360,bi=0,bd=999;for(var q=0;q<imgs.length;q++){var df=Math.abs(a-q*st);df=Math.min(df,360-df);if(df<bd){bd=df;bi=q}}if(bi+1!==shown){shown=bi+1;$('cur').innerHTML='<b>'+shown+'</b> / '+imgs.length}}else $('cur').style.display='none';var tr='translateZ(-'+(r.getAttribute('data-rad')||0)+'px) rotateY('+(-ang)+'deg)';r.style.webkitTransform=tr;r.style.transform=tr;raf(tick)}
 function closeLb(){$('lb').classList.remove('on');lbOpen=false}
 $('lbx').onclick=closeLb;$('lb').onclick=function(e){if(e.target===$('lb'))closeLb()};$('lbi').onclick=function(){location.href=$('lba').getAttribute('href')};
 var gl=$('gal');['mouseenter','touchstart'].forEach(function(e){gl.addEventListener(e,function(){if(cfg.pause)paused=true})});['mouseleave','touchend','touchcancel'].forEach(function(e){gl.addEventListener(e,function(){paused=false})});
