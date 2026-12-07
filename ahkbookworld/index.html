@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://i.ibb.co" crossorigin>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0c3a30">
@@ -249,6 +251,11 @@ function currentIsFirebaseAdmin(){
 
 function load(cb){
   idbOpen(function(){
+    // Show the last-known gallery immediately (no waiting for Firebase)
+    idbGet('draft', function(dr){
+      if(dr && dr.images && dr.images.length && !imgs.length){ apply(dr); render(); }
+      else if(!imgs.length){ getJSON('gallery.json', function(pub){ if(pub && !imgs.length){ apply(pub); render(); } }); }
+    });
     loadFirebaseSdk(function(sdkOk){
       if(sdkOk && initFirebase()){
         try{
@@ -398,8 +405,12 @@ async function uploadToImgBB(file) {
 }
 // ==========================================
 
+var lastSig='';
 function render(){
-  var ring=$('ring'), g=$('gal'); ring.innerHTML='';
+  var ring=$('ring'), g=$('gal');
+  var sig=JSON.stringify(imgs)+'|'+cfg.size+'|'+window.innerWidth+'|'+window.innerHeight;
+  if(sig===lastSig && ring.children.length) return;
+  lastSig=sig; ring.innerHTML='';
   $('galw').className = imgs.length ? 'galw on' : 'galw'; if(!imgs.length) return;
 
   var n=imgs.length; 
@@ -420,7 +431,7 @@ function render(){
   imgs.forEach(function(o,i){
     var c=document.createElement('div'); c.className='card';
     var t='rotateY('+(i*step)+'deg) translateZ('+rad+'px)'; c.style.webkitTransform=t; c.style.transform=t;
-    var im=document.createElement('img'); im.src=o.src; im.alt='Book'; im.loading = "lazy"; c.appendChild(im);
+    var im=document.createElement('img'); im.alt='Book'; im.decoding='async'; if(i<3) im.setAttribute('fetchpriority','high'); im.style.opacity='0'; im.style.transition='opacity .3s'; im.onload=function(){ im.style.opacity='1'; }; im.src=o.src; if(im.complete && im.naturalWidth) im.style.opacity='1'; c.appendChild(im);
     c.onclick=function(){
       $('lbi').src=o.src; $('lbn').textContent=(i+1)+'/'+n;
       var targetLink = o.link;
@@ -512,7 +523,8 @@ $('close').onclick=function(){ $('adm').classList.remove('on'); };
 $('lo').onclick=function(){ try{ sessionStorage.removeItem('ahk_sa'); }catch(e){} if(auth && auth.currentUser){ try{ auth.signOut(); }catch(e){} } isFirebaseAdmin=false; $('adm').classList.remove('on'); };
 
 window.addEventListener('resize', render);
-load(function(){ render(); raf(tick); });
+raf(tick);
+load(function(){ render(); });
 })();
 </script>
 </body>
