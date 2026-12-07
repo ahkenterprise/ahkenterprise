@@ -268,6 +268,9 @@ body{position:fixed;top:0;left:0;right:0;bottom:0;padding:8px 0}
 
 .logo-wrapper{width:min(52vw,27vh,260px)!important;height:min(52vw,27vh,260px)!important;margin-bottom:12px!important}
 .logo-fallback-text{font-size:min(12vw,6vh)!important}
+
+body{justify-content:flex-start!important;padding-top:10px!important;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))!important}
+.container{padding-top:0!important}
 </style>
 </head>
 <body>
@@ -401,7 +404,7 @@ function compress(file){return new Promise(function(res,rej){var im=new Image(),
   im.onerror=function(){rej()};im.src=u})}
 function render(){if(cfg.size===150)cfg.size=230;
   var ring=$('ring'),g=$('gal');ring.innerHTML='';$('galw').className=imgs.length?'galw on':'galw';if(!imgs.length)return;
-  var n=imgs.length;g.style.height='0px';var ct=g.parentNode.parentNode,ft=document.querySelector('footer'),others=ct.offsetHeight+ft.offsetHeight+60,avail=window.innerHeight-others-30,small=window.innerWidth<=768,w=Math.min(small?9999:cfg.size,Math.round(window.innerWidth*0.5),Math.round(avail/1.33)),h;if(w<90)w=90;h=Math.round(w*1.33);var slots=Math.max(n,5),step=360/slots,rad=Math.round((w/2+10)/Math.tan(Math.PI/slots));
+  var n=imgs.length;g.style.height='0px';var ct=g.parentNode.parentNode,ft=document.querySelector('footer'),others=ct.offsetHeight+ft.offsetHeight+60,avail=window.innerHeight*0.9-others-20,small=window.innerWidth<=768,w=Math.min(small?9999:cfg.size,Math.round(window.innerWidth*0.5),Math.round(avail/1.33)),h;if(w<90)w=90;h=Math.round(w*1.33);var slots=Math.max(n,5),step=360/slots,rad=Math.round((w/2+10)/Math.tan(Math.PI/slots));
   g.style.height=(h+30)+'px';ring.style.width=w+'px';ring.style.height=h+'px';ring.style.marginLeft=(-w/2)+'px';ring.setAttribute('data-rad',rad);ring.setAttribute('data-step',step);shown=0;$('cur').style.display='block';
   imgs.forEach(function(o,i){var c=document.createElement('div');c.className='card';var t='rotateY('+(i*step)+'deg) translateZ('+rad+'px)';c.style.webkitTransform=t;c.style.transform=t;
     var im=document.createElement('img');im.src=o.src;im.alt='Book';c.appendChild(im);c.onclick=function(){$('lbi').src=o.src;$('lbn').textContent=(i+1)+'/'+n;$('lba').setAttribute('href',o.link||('ahkbw.html?book='+(i+1)));$('lb').classList.add('on');lbOpen=true};ring.appendChild(c)})}
