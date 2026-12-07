@@ -7,119 +7,42 @@
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Abdul Hameed Kunhi | Welcome</title>
-<meta name="description" content="Welcome to the official book collection of Abdul Hameed Kunhi. Discover, Learn, Grow.">
 <style>
-:root {
-  --bg: #f5f3ee; 
-  --accent: #103d32; 
-  --gold: #e5b65b; 
-  --gold-hover: #f2c66d;
-  --ink: #202d29; 
-  --muted: #65716c;
-}
+:root { --bg: #f5f3ee; --accent: #103d32; --gold: #e5b65b; --ink: #202d29; --muted: #65716c; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { width:100%; overflow-x:hidden; -webkit-text-size-adjust:100% }
-body {
-  font-family: Arial, sans-serif; 
-  background-color: var(--bg); 
-  color: var(--ink);
-  display: flex; flex-direction: column; justify-content: flex-start; align-items: center;
-  min-height: 100vh; overflow-x: hidden; position: relative;
-  width:100%; max-width:100vw;
-  padding: 10px 0 calc(14px + env(safe-area-inset-bottom,0px));
-}
-
+body { font-family: Arial, sans-serif; background-color: var(--bg); color: var(--ink); display: flex; flex-direction: column; justify-content: flex-start; align-items: center; min-height: 100vh; overflow-x: hidden; position: relative; width:100%; max-width:100vw; padding: 10px 0 calc(14px + env(safe-area-inset-bottom,0px)); }
 body::before, body::after { content:""; position:absolute; border-radius:50%; z-index:0 }
 body::before { width:60vw; height:60vw; background:rgba(16,61,50,.04); top:-20vw; right:-20vw }
 body::after  { width:40vw; height:40vw; background:rgba(229,182,91,.08); bottom:-15vw; left:-15vw }
-
-.container { position:relative; z-index:1; text-align:center; padding:14px 16px; max-width:600px; width:100%; margin:0 auto; animation: fadeIn 1s ease-out; }
+.container { position:relative; z-index:1; text-align:center; padding:14px 16px; max-width:650px; width:100%; margin:0 auto; animation: fadeIn 1s ease-out; }
 @keyframes fadeIn { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
-
-.logo-wrapper {
-  width: min(42vw,22vh,210px) !important;
-  height: min(42vw,22vh,210px) !important;
-  margin: 0 auto 12px !important;
-  border-radius: 50%;
-  background: linear-gradient(145deg,#0f4a3b,#06251e);
-  border: 3px solid var(--gold);
-  overflow: hidden; display: flex; justify-content: center; align-items: center;
-  box-shadow: 0 0 0 6px rgba(229,182,91,.18),0 14px 40px rgba(0,0,0,.15),0 0 40px rgba(229,182,91,.25);
-  cursor: default; -webkit-tap-highlight-color: transparent; user-select: none;
-}
+.logo-wrapper { width: min(42vw,22vh,210px) !important; height: min(42vw,22vh,210px) !important; margin: 0 auto 12px !important; border-radius: 50%; background: linear-gradient(145deg,#0f4a3b,#06251e); border: 3px solid var(--gold); overflow: hidden; display: flex; justify-content: center; align-items: center; box-shadow: 0 0 0 6px rgba(229,182,91,.18),0 14px 40px rgba(0,0,0,.15),0 0 40px rgba(229,182,91,.25); cursor: default; -webkit-tap-highlight-color: transparent; user-select: none; }
 .logo-wrapper img { width:100%; height:100%; object-fit:cover; display:none }
-.logo-fallback-text {
-  font-family: Georgia, serif;
-  font-size: min(10vw,5vh) !important;
-  color: var(--gold); font-weight: bold; letter-spacing: 2px;
-  text-shadow: 0 2px 12px rgba(229,182,91,.5);
-}
-
+.logo-fallback-text { font-family: Georgia, serif; font-size: min(10vw,5vh) !important; color: var(--gold); font-weight: bold; letter-spacing: 2px; text-shadow: 0 2px 12px rgba(229,182,91,.5); }
 h1 { font-family: Georgia, serif; font-size: clamp(28px, 6vw, 42px); color: var(--accent); margin-bottom: 12px; line-height: 1.2; }
-.tagline {
-  font-family: Georgia, serif; font-style: italic; font-weight: normal;
-  font-size: clamp(14px, 3vw, 16px); letter-spacing: 6px; text-transform: uppercase;
-  color: var(--gold); margin-bottom: 18px; text-shadow: 0 1px 10px rgba(229,182,91,.2);
-}
-.description { 
-  font-family: Georgia, serif; 
-  font-size: 17px; 
-  color: var(--muted); 
-  line-height: 1.6; 
-  margin-bottom: 26px; 
-  padding: 0 10px; 
-}
-
-.enter-btn {
-  display: inline-flex; align-items: center; justify-content: center;
-  background: linear-gradient(135deg,#f4d58a 0%,#e5b65b 45%,#b98a2e 100%);
-  color: #0b2f26; text-decoration: none;
-  font-size: 18px; font-weight: bold; letter-spacing: 1px;
-  padding: 16px 40px; border-radius: 50px;
-  border: 1px solid #f7e2a8;
-  box-shadow: 0 10px 28px rgba(229,182,91,.35),inset 0 1px 0 rgba(255,255,255,.5);
-  transition: all .3s ease;
-}
-.enter-btn:hover, .enter-btn:active {
-  background: linear-gradient(135deg,#f9e2a3,#efc872 50%,#c99a3a);
-  transform: translateY(-3px);
-  box-shadow: 0 14px 34px rgba(229,182,91,.5);
-}
-.enter-btn svg { margin-left:8px; width:20px; height:20px; transition: transform .3s ease }
-.enter-btn:hover svg { transform: translateX(4px) }
-
-footer {
-  position: relative; bottom: auto; margin-top: 14px; padding: 0 10px;
-  width: 100%; text-align: center; font-size: 12px;
-  color: var(--muted); letter-spacing: 1px; z-index: 1;
-}
+.tagline { font-family: Georgia, serif; font-style: italic; font-weight: normal; font-size: clamp(14px, 3vw, 16px); letter-spacing: 6px; text-transform: uppercase; color: var(--gold); margin-bottom: 18px; text-shadow: 0 1px 10px rgba(229,182,91,.2); }
+.description { font-family: Georgia, serif; font-size: 17px; color: var(--muted); line-height: 1.6; margin-bottom: 26px; padding: 0 10px; }
+.enter-btn { display: inline-flex; align-items: center; justify-content: center; background: linear-gradient(135deg,#f4d58a 0%,#e5b65b 45%,#b98a2e 100%); color: #0b2f26; text-decoration: none; font-size: 18px; font-weight: bold; letter-spacing: 1px; padding: 16px 40px; border-radius: 50px; border: 1px solid #f7e2a8; box-shadow: 0 10px 28px rgba(229,182,91,.35),inset 0 1px 0 rgba(255,255,255,.5); transition: all .3s ease; }
+.enter-btn:hover { background: linear-gradient(135deg,#f9e2a3,#efc872 50%,#c99a3a); transform: translateY(-3px); box-shadow: 0 14px 34px rgba(229,182,91,.5); }
+footer { position: relative; bottom: auto; margin-top: 14px; padding: 0 10px; width: 100%; text-align: center; font-size: 12px; color: var(--muted); letter-spacing: 1px; z-index: 1; }
 
 .galw { display:none; width:100%; overflow:hidden; margin: 0 auto 34px }
 .galw.on { display:block }
-.gal { width:100%; -webkit-perspective:1200px; perspective:1200px; height:350px; position:relative }
-.ring {
-  position:absolute; left:50%; top:10px; width:150px; height:200px; margin-left:-75px;
-  -webkit-transform-style:preserve-3d; transform-style:preserve-3d;
-}
-.card {
-  position:absolute; top:0; left:0; right:0; bottom:0;
-  border-radius:12px; overflow:hidden;
-  border:2px solid var(--gold); background:#fff;
-  box-shadow:0 14px 34px rgba(0,0,0,.4),0 0 18px rgba(229,182,91,.25);
-  cursor:zoom-in;
-  -webkit-backface-visibility:hidden; backface-visibility:hidden;
-}
+.gal { width:100%; -webkit-perspective:1400px; perspective:1400px; height:420px; position:relative }
+.ring { position:absolute; left:50%; top:10px; width:250px; height:340px; margin-left:-125px; -webkit-transform-style:preserve-3d; transform-style:preserve-3d; }
+.card { position:absolute; top:0; left:0; right:0; bottom:0; border-radius:12px; overflow:hidden; border:2px solid var(--gold); background:#fff; box-shadow:0 14px 34px rgba(0,0,0,.4),0 0 18px rgba(229,182,91,.25); cursor:zoom-in; -webkit-backface-visibility:hidden; backface-visibility:hidden; }
 .card img { width:100%; height:100%; object-fit:cover; display:block; pointer-events:none }
 .cur { display:none; margin:-22px 0 26px; font-weight:bold; letter-spacing:2px; color:var(--accent); font-size:18px }
 .cur b { color:var(--gold); font-size:22px }
 
-.lb { position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(10,25,20,.88); display:none; align-items:center; justify-content:center; flex-direction:column; z-index:50; padding:20px }
+.lb { position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(10,25,20,.92); display:none; align-items:center; justify-content:center; flex-direction:column; z-index:50; padding:20px }
 .lb.on { display:flex }
-.lb img { max-width:92vw; max-height:72vh; border-radius:12px; border:3px solid var(--gold); cursor:pointer; animation:zoom .35s ease-out }
+.lb img { max-width:95vw; max-height:80vh; border-radius:12px; border:3px solid var(--gold); cursor:pointer; animation:zoom .35s ease-out; box-shadow: 0 20px 50px rgba(0,0,0,0.8); }
 @keyframes zoom { from{transform:scale(.4);opacity:0} to{transform:scale(1);opacity:1} }
-.lb a { margin-top:16px; background:var(--gold); color:var(--accent); font-weight:bold; padding:12px 28px; border-radius:40px; text-decoration:none }
-.lbn { color:#fff; margin-top:10px; font-weight:bold; letter-spacing:1px }
-.x { position:absolute; top:14px; right:18px; color:#fff; font-size:34px; cursor:pointer; background:none; border:0 }
+.lb a { margin-top:16px; background:var(--gold); color:var(--accent); font-weight:bold; padding:14px 32px; border-radius:40px; text-decoration:none; font-size:16px; box-shadow: 0 4px 15px rgba(229,182,91,0.4); }
+.lbn { color:#fff; margin-top:10px; font-weight:bold; letter-spacing:1px; font-size:14px; }
+.x { position:absolute; top:14px; right:18px; color:#fff; font-size:40px; cursor:pointer; background:none; border:0; z-index:60; }
 
 .md { position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,.6); display:none; align-items:center; justify-content:center; z-index:60; padding:14px }
 .md.on { display:flex }
@@ -132,7 +55,7 @@ footer {
 .b.r { background:#b3261e }
 .th { display:grid; grid-template-columns:repeat(auto-fill,minmax(100px,1fr)); gap:8px }
 .th div { border:1px solid #ddd; border-radius:8px; padding:4px; font-size:12px; text-align:center }
-.th img { width:100%; height:80px; object-fit:cover; border-radius:6px }
+.th img { width:100%; height:80px; object-fit:contain; border-radius:6px; background:#f0f0f0;}
 .row { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:8px 0; font-size:14px }
 .row input[type=range] { flex:1 }
 .row select { padding:6px }
@@ -147,21 +70,15 @@ footer {
 
 @media(max-width:768px){
   .logo-wrapper{width:130px;height:130px;margin-bottom:10px}
-  .logo-fallback-text{font-size:34px}
   .tagline{font-size:12px;letter-spacing:3px;margin-bottom:10px}
   .description{font-size:14px;line-height:1.5;margin-bottom:12px;padding:0}
   .galw{margin-bottom:22px}
+  .gal { height: 380px; }
   .cur{margin:-14px 0 14px;font-size:15px}.cur b{font-size:18px}
   .enter-btn{font-size:16px;padding:13px 20px;min-width:210px}
-  .avail{margin-top:16px}.orn{margin-bottom:8px}.avl{font-size:13px;margin-bottom:8px}
-  .pills{gap:8px}.pills span{font-size:13px;padding:7px 14px}
+  .avail{margin-top:16px}.avl{font-size:13px;margin-bottom:8px}
   footer{font-size:11px;margin-top:8px}
   body{padding:8px 0 16px}
-}
-@media(max-width:480px){
-  .logo-wrapper{width:120px;height:120px}
-  .pills span{font-size:15px;padding:9px 18px}
-  .enter-btn{width:100%;padding:16px 20px}
 }
 </style>
 </head>
@@ -172,12 +89,8 @@ footer {
     <div class="logo-fallback-text" id="logoFallback">AHK</div>
     <img id="mainLogo" src="logo.png" alt="Abdul Hameed Kunhi Logo">
   </div>
-
   <div class="tagline">Discover. Learn. Grow.</div>
-
-  <p class="description">
-    Welcome to the official book collection. Step inside to explore practical ideas, develop new skills, and find your next great read.
-  </p>
+  <p class="description">Welcome to the official book collection. Step inside to explore practical ideas, develop new skills, and find your next great read.</p>
 
   <div class="galw" id="galw"><div class="gal" id="gal"><div class="ring" id="ring"></div></div></div>
   <div class="cur" id="cur"></div>
@@ -223,9 +136,9 @@ footer {
     <div class="th" id="th"></div>
     <h3>Rotation Settings</h3>
     <div class="row"><label>Auto rotate</label><input type="checkbox" id="rAuto"></div>
-    <div class="row"><label>Speed (sec / turn)</label><input type="range" id="rSpd" min="5" max="120" step="1"><span id="rSv"></span></div>
+    <div class="row"><label>Speed</label><input type="range" id="rSpd" min="5" max="120" step="1"><span id="rSv"></span></div>
     <div class="row"><label>Direction</label><select id="rDir"><option value="1">Clockwise</option><option value="-1">Anti-clockwise</option></select></div>
-    <div class="row"><label>Card size</label><input type="range" id="rSz" min="150" max="400" step="10"><span id="rSzv"></span></div>
+    <div class="row"><label>Card size</label><input type="range" id="rSz" min="200" max="450" step="10"><span id="rSzv"></span></div>
     <div class="row"><label>Pause on touch/hover</label><input type="checkbox" id="rPause"></div>
     <button class="b g" id="dl">Download gallery.json</button>
     <button class="b g" id="rSave">Save rotation</button>
@@ -314,81 +227,30 @@ function sha256(ascii){
 function hx(t){return sha256(unescape(encodeURIComponent(t)))}
 
 var $=function(i){return document.getElementById(i)};
-// --- INCREASED DEFAULT SIZE HERE ---
 var imgs=[],cfg={auto:true,spd:30,dir:1,size:320,pause:true},
     db=null,ang=0,paused=false,lbOpen=false,idb=null,
     firestoreReady=false,unsubscribeGallery=null,unsubscribeSettings=null,
     currentUser=null,isFirebaseAdmin=false,auth=null;
 
-function lsGet(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
-function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-
-function idbOpen(cb){
-  try{
-    var q=indexedDB.open('ahk',1);
-    q.onupgradeneeded=function(){q.result.createObjectStore('kv')};
-    q.onsuccess=function(){idb=q.result;cb()};
-    q.onerror=function(){cb()};
-  }catch(e){cb()}
-}
-function idbGet(k,cb){
-  if(!idb)return cb(null);
-  try{
-    var r=idb.transaction('kv').objectStore('kv').get(k);
-    r.onsuccess=function(){cb(r.result||null)};
-    r.onerror=function(){cb(null)};
-  }catch(e){cb(null)}
-}
-function idbSet(k,v,cb){
-  if(!idb)return cb&&cb(false);
-  try{
-    var t=idb.transaction('kv','readwrite');
-    v===null?t.objectStore('kv').delete(k):t.objectStore('kv').put(v,k);
-    t.oncomplete=function(){cb&&cb(true)};
-    t.onerror=function(){cb&&cb(false)};
-  }catch(e){cb&&cb(false)}
-}
-function getJSON(u,cb){
-  try{
-    var x=new XMLHttpRequest();
-    x.open('GET',u+'?v='+Date.now());
-    x.onload=function(){var d=null;if(x.status==200){try{d=JSON.parse(x.responseText)}catch(e){}}cb(d)};
-    x.onerror=function(){cb(null)};
-    x.send();
-  }catch(e){cb(null)}
-}
+function idbOpen(cb){ try{ var q=indexedDB.open('ahk',1); q.onupgradeneeded=function(){q.result.createObjectStore('kv')}; q.onsuccess=function(){idb=q.result;cb()}; q.onerror=function(){cb()}; }catch(e){cb()} }
+function idbGet(k,cb){ if(!idb)return cb(null); try{ var r=idb.transaction('kv').objectStore('kv').get(k); r.onsuccess=function(){cb(r.result||null)}; r.onerror=function(){cb(null)}; }catch(e){cb(null)} }
+function idbSet(k,v,cb){ if(!idb)return cb&&cb(false); try{ var t=idb.transaction('kv','readwrite'); v===null?t.objectStore('kv').delete(k):t.objectStore('kv').put(v,k); t.oncomplete=function(){cb&&cb(true)}; t.onerror=function(){cb&&cb(false)}; }catch(e){cb&&cb(false)} }
+function getJSON(u,cb){ try{ var x=new XMLHttpRequest(); x.open('GET',u+'?v='+Date.now()); x.onload=function(){var d=null;if(x.status==200){try{d=JSON.parse(x.responseText)}catch(e){}}cb(d)}; x.onerror=function(){cb(null)}; x.send(); }catch(e){cb(null)} }
 
 function apply(d){
   if(!d)return;
-  if(d.images)imgs=d.images.map(function(s){
-    return typeof s==='string'?{src:s,link:''}:{src:s.src,link:s.link||''};
-  });
+  if(d.images)imgs=d.images.map(function(s){ return typeof s==='string'?{src:s,link:''}:{src:s.src,link:s.link||''}; });
   if(d.cfg)for(var k in d.cfg)cfg[k]=d.cfg[k];
 }
 
 function persistLocal(){
-  var payload={
-    images: imgs.map(function(o){return{src:o.src,link:o.link||''}}),
-    cfg: cfg,
-    savedAt: Date.now()
-  };
-  idbSet('draft', payload);
+  idbSet('draft', { images: imgs.map(function(o){return{src:o.src,link:o.link||''}}), cfg: cfg, savedAt: Date.now() });
 }
 
 function loadFirebaseSdk(cb){
-  var urls=[
-    "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js",
-    "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js",
-    "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"
-  ];
+  var urls=[ "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js", "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js", "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" ];
   var loaded=0, failed=false;
-  urls.forEach(function(u){
-    var s=document.createElement('script');
-    s.src=u;
-    s.onerror=function(){failed=true;if(++loaded===urls.length)cb(false)};
-    s.onload=function(){if(++loaded===urls.length)cb(!failed)};
-    document.head.appendChild(s);
-  });
+  urls.forEach(function(u){ var s=document.createElement('script'); s.src=u; s.onerror=function(){failed=true;if(++loaded===urls.length)cb(false)}; s.onload=function(){if(++loaded===urls.length)cb(!failed)}; document.head.appendChild(s); });
 }
 
 function initFirebase(){
@@ -396,8 +258,7 @@ function initFirebase(){
     if(!window.firebase || !firebase.initializeApp)return false;
     if(!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
     db=firebase.firestore();
-    try{ db.settings({localCache:{kind:'persistent'}, ignoreUndefinedProperties:true}); }
-    catch(e){ /* settings may only be called once */ }
+    try{ db.settings({localCache:{kind:'persistent'}, ignoreUndefinedProperties:true}); }catch(e){}
     try{ auth=firebase.auth(); }catch(e){ auth=null }
     return true;
   }catch(e){ console.warn('Firebase init failed:',e); return false; }
@@ -408,14 +269,8 @@ function currentIsFirebaseAdmin(){
     if(!auth || !auth.currentUser) return resolve(false);
     var u=auth.currentUser;
     if((u.email||'').toLowerCase()!==ADMIN_EMAIL.toLowerCase()) return resolve(false);
-    var done=function(val){
-      if(val && u.emailVerified) return resolve(true);
-      u.getIdTokenResult(true).then(function(t){
-        resolve(t && t.claims && t.claims.admin===true);
-      }).catch(function(){ resolve(false); });
-    };
-    try{ u.reload().then(function(){ done(true); }).catch(function(){ done(true); }); }
-    catch(e){ done(true); }
+    var done=function(val){ if(val && u.emailVerified) return resolve(true); u.getIdTokenResult(true).then(function(t){ resolve(t && t.claims && t.claims.admin===true); }).catch(function(){ resolve(false); }); };
+    try{ u.reload().then(function(){ done(true); }).catch(function(){ done(true); }); }catch(e){ done(true); }
   });
 }
 
@@ -425,53 +280,31 @@ function load(cb){
       if(sdkOk && initFirebase()){
         try{
           if(unsubscribeSettings) unsubscribeSettings();
-          unsubscribeSettings = db.collection(COL_SETTINGS).doc(DOC_ROTATION)
-            .onSnapshot(function(snap){
-              if(snap.exists){
-                var s=snap.data();
-                for(var k in s) cfg[k]=s[k];
-                render();
-              }
+          unsubscribeSettings = db.collection(COL_SETTINGS).doc(DOC_ROTATION).onSnapshot(function(snap){
+              if(snap.exists){ var s=snap.data(); for(var k in s) cfg[k]=s[k]; render(); }
             }, function(e){ console.warn('settings listen',e); });
 
           if(unsubscribeGallery) unsubscribeGallery();
-          unsubscribeGallery = db.collection(COL_SETTINGS).doc(DOC_GALLERY)
-            .onSnapshot(function(snap){
+          unsubscribeGallery = db.collection(COL_SETTINGS).doc(DOC_GALLERY).onSnapshot(function(snap){
               if(snap.exists && snap.data().images){
-                imgs=snap.data().images.map(function(x){
-                  return {src:x.src, link:x.link||''};
-                });
-                firestoreReady=true;
-                persistLocal();
-                render();
-                if($('adm').classList.contains('on')) thumbs();
+                imgs=snap.data().images.map(function(x){ return {src:x.src, link:x.link||''}; });
+                firestoreReady=true; persistLocal(); render(); if($('adm').classList.contains('on')) thumbs();
               } else {
-                firestoreReady=true;
-                fallbackLoad(function(){ render(); });
+                firestoreReady=true; fallbackLoad(function(){ render(); });
               }
             }, function(e){
-              console.warn('gallery listen',e);
-              firestoreReady=false;
-              fallbackLoad(function(){ render(); });
+              console.warn('gallery listen',e); firestoreReady=false; fallbackLoad(function(){ render(); });
             });
 
           if(auth){
             auth.onAuthStateChanged(function(u){
               currentUser=u;
-              currentIsFirebaseAdmin().then(function(ok){
-                isFirebaseAdmin = ok;
-                if($('adm').classList.contains('on')) updateAdminMode();
-              });
+              currentIsFirebaseAdmin().then(function(ok){ isFirebaseAdmin = ok; if($('adm').classList.contains('on')) updateAdminMode(); });
             });
           }
           setTimeout(cb, 0);
-        }catch(e){
-          console.warn('Firestore setup error:',e);
-          fallbackLoad(cb);
-        }
-      } else {
-        fallbackLoad(cb);
-      }
+        }catch(e){ console.warn('Firestore setup error:',e); fallbackLoad(cb); }
+      } else { fallbackLoad(cb); }
     });
   });
 }
@@ -480,372 +313,161 @@ function fallbackLoad(cb){
   getJSON('gallery.json', function(pub){
     idbGet('draft', function(dr){
       var pubTs=(pub&&pub.savedAt)||0, drTs=(dr&&dr.savedAt)||0;
-      if(pubTs>=drTs){
-        if(pub) apply(pub);
-        if(dr && dr.cfg) apply({cfg:dr.cfg});
-      } else if(dr){
-        apply(dr);
-      }
+      if(pubTs>=drTs){ if(pub) apply(pub); if(dr && dr.cfg) apply({cfg:dr.cfg}); } else if(dr){ apply(dr); }
       cb && cb();
     });
   });
 }
 
-function isSessionAdmin(){
-  try{ if(sessionStorage.getItem('ahk_sa')==='1') return true; }catch(e){}
-  return isFirebaseAdmin;
-}
+function isSessionAdmin(){ try{ if(sessionStorage.getItem('ahk_sa')==='1') return true; }catch(e){} return isFirebaseAdmin; }
 
 function openAdm(){
   updateAdminMode();
-  $('rAuto').checked=cfg.auto;
-  $('rSpd').value=cfg.spd;
-  $('rSv').textContent=cfg.spd+'s';
-  $('rDir').value=cfg.dir;
-  $('rSz').value=cfg.size;
-  $('rSzv').textContent=cfg.size+'px';
-  $('rPause').checked=cfg.pause;
-  thumbs();
-  $('adm').classList.add('on');
+  $('rAuto').checked=cfg.auto; $('rSpd').value=cfg.spd; $('rSv').textContent=cfg.spd+'s';
+  $('rDir').value=cfg.dir; $('rSz').value=cfg.size; $('rSzv').textContent=cfg.size+'px'; $('rPause').checked=cfg.pause;
+  thumbs(); $('adm').classList.add('on');
 }
 
 function updateAdminMode(){
   var cloud = !!db && firestoreReady && isFirebaseAdmin;
-  $('mode').textContent = cloud
-    ? 'Cloud mode: changes sync live to all visitors via Firebase (settings/gallery).'
-    : 'Sign-in required for cloud sync. Changes are kept in this browser so you can Download gallery.json as a backup.';
+  $('mode').textContent = cloud ? 'Cloud mode: changes sync live to all visitors via Firebase.' : 'Sign-in required for cloud sync. Changes are kept locally.';
 }
 
 function signInFirebaseIfPossible(){
   if(!auth) return Promise.resolve(false);
   if(auth.currentUser && (auth.currentUser.email||'').toLowerCase()===ADMIN_EMAIL.toLowerCase()){
-    return currentIsFirebaseAdmin().then(function(ok){
-      isFirebaseAdmin=ok;
-      return ok;
-    });
+    return currentIsFirebaseAdmin().then(function(ok){ isFirebaseAdmin=ok; return ok; });
   }
   var provider = new firebase.auth.GoogleAuthProvider();
   provider.setCustomParameters({prompt:'select_account'});
   return auth.signInWithPopup(provider).then(function(res){
     var email=(res.user.email||'').toLowerCase();
-    if(email!==ADMIN_EMAIL.toLowerCase()){
-      return auth.signOut().then(function(){
-        throw new Error('Access denied. Only the site administrator may manage the gallery.');
-      });
-    }
-    return currentIsFirebaseAdmin().then(function(ok){
-      isFirebaseAdmin=ok;
-      if(!ok) throw new Error('Signed in, but your account is not verified as admin.');
-      return true;
-    });
+    if(email!==ADMIN_EMAIL.toLowerCase()){ return auth.signOut().then(function(){ throw new Error('Access denied. Only admin allowed.'); }); }
+    return currentIsFirebaseAdmin().then(function(ok){ isFirebaseAdmin=ok; if(!ok) throw new Error('Signed in, but not admin.'); return true; });
   });
 }
 
 $('lgo').onclick=function(){
-  var userOk = hx($('u').value.trim())===UH;
-  var passOk = hx($('p').value)===PH;
-  if(!userOk || !passOk){
-    $('lm').textContent='Wrong user name or password.';
-    return;
-  }
+  if(hx($('u').value.trim())!==UH || hx($('p').value)!==PH){ $('lm').textContent='Wrong user name or password.'; return; }
   $('lm').textContent='Signing in with Google…';
   signInFirebaseIfPossible().then(function(){
     try{ sessionStorage.setItem('ahk_sa','1'); }catch(e){}
-    $('login').classList.remove('on');
-    $('u').value=''; $('p').value=''; $('lm').textContent='';
-    openAdm();
-  }).catch(function(err){
-    try{ sessionStorage.removeItem('ahk_sa'); }catch(e){}
-    $('lm').textContent = err && err.message ? err.message : 'Sign-in failed.';
-  });
+    $('login').classList.remove('on'); $('u').value=''; $('p').value=''; $('lm').textContent=''; openAdm();
+  }).catch(function(err){ try{ sessionStorage.removeItem('ahk_sa'); }catch(e){} $('lm').textContent = err.message || 'Sign-in failed.'; });
 };
 $('lcancel').onclick=function(){ $('login').classList.remove('on'); };
 
 var clicks=0,tm;
 $('logoWrap').addEventListener('click',function(){
-  clicks++;
-  clearTimeout(tm);
-  tm=setTimeout(function(){clicks=0},2000);
-  if(clicks>=5){
-    clicks=0;
-    if(isSessionAdmin()) openAdm();
-    else { $('login').classList.add('on'); $('u').focus(); }
-  }
+  clicks++; clearTimeout(tm); tm=setTimeout(function(){clicks=0},2000);
+  if(clicks>=5){ clicks=0; if(isSessionAdmin()) openAdm(); else { $('login').classList.add('on'); $('u').focus(); } }
 });
 
 function requireCloudAdmin(){
-  if(!db || !firestoreReady){ flash('⚠ Offline — changes kept in this browser only.'); return false; }
-  if(!isFirebaseAdmin){
-    flash('⚠ Sign in as admin to sync to cloud. Use Download gallery.json as backup.');
-    return false;
-  }
+  if(!db || !firestoreReady){ flash('⚠ Offline — saved locally only.'); return false; }
+  if(!isFirebaseAdmin){ flash('⚠ Sign in as admin to sync to cloud.'); return false; }
   return true;
 }
-function flash(msg){
-  var el=$('um');
-  if(el){ el.textContent = msg; }
-}
+function flash(msg){ var el=$('um'); if(el) el.textContent = msg; }
 
 function saveGalleryToCloud(){
   if(!requireCloudAdmin()) return Promise.resolve(false);
-  var payload={
-    images: imgs.map(function(o){return{src:o.src,link:o.link||''}}),
-    updatedAt: Date.now()
-  };
-  return db.collection(COL_SETTINGS).doc(DOC_GALLERY)
-    .set(payload, {merge:true})
-    .then(function(){ flash('☁ Gallery synced to cloud — visible on all devices.'); return true; })
-    .catch(function(e){
-      console.warn('gallery cloud save failed', e);
-      flash('⚠ Cloud save failed. Check that you are signed in as the verified admin.');
-      return false;
-    });
+  var payload={ images: imgs.map(function(o){return{src:o.src,link:o.link||''}}), updatedAt: Date.now() };
+  return db.collection(COL_SETTINGS).doc(DOC_GALLERY).set(payload, {merge:true}).then(function(){ flash('☁ Gallery synced to cloud.'); return true; }).catch(function(e){ flash('⚠ Cloud save failed.'); return false; });
 }
 
 function saveRotationToCloud(){
   if(!requireCloudAdmin()) return Promise.resolve(false);
-  return db.collection(COL_SETTINGS).doc(DOC_ROTATION)
-    .set(cfg, {merge:true})
-    .then(function(){ return true; })
-    .catch(function(e){ console.warn('rotation cloud save failed', e); return false; });
+  return db.collection(COL_SETTINGS).doc(DOC_ROTATION).set(cfg, {merge:true}).then(function(){ return true; }).catch(function(e){ return false; });
 }
 
 function compress(file){
   return new Promise(function(res,rej){
     var im=new Image(), u=(window.URL||window.webkitURL).createObjectURL(file);
-    im.onload=function(){
-      var m=800,
-          r=Math.min(1,m/Math.max(im.width,im.height)),
-          c=document.createElement('canvas');
-      c.width=Math.round(im.width*r);
-      c.height=Math.round(im.height*r);
-      c.getContext('2d').drawImage(im,0,0,c.width,c.height);
-      var q=.8, d=c.toDataURL('image/jpeg',q);
-      while(d.length>120000 && q>.3){
-        q-=.1;
-        d=c.toDataURL('image/jpeg',q);
-      }
-      URL.revokeObjectURL(u);
-      res(d);
-    };
-    im.onerror=function(){URL.revokeObjectURL(u);rej()};
-    im.src=u;
+    im.onload=function(){ var m=800, r=Math.min(1,m/Math.max(im.width,im.height)), c=document.createElement('canvas'); c.width=Math.round(im.width*r); c.height=Math.round(im.height*r); c.getContext('2d').drawImage(im,0,0,c.width,c.height); var q=.8, d=c.toDataURL('image/jpeg',q); while(d.length>150000 && q>.3){ q-=.1; d=c.toDataURL('image/jpeg',q); } URL.revokeObjectURL(u); res(d); };
+    im.onerror=function(){URL.revokeObjectURL(u);rej()}; im.src=u;
   });
 }
 
 function render(){
-  if(cfg.size===150) cfg.size=320;
-  var ring=$('ring'), g=$('gal');
-  ring.innerHTML='';
-  $('galw').className = imgs.length ? 'galw on' : 'galw';
-  if(!imgs.length) return;
+  var ring=$('ring'), g=$('gal'); ring.innerHTML='';
+  $('galw').className = imgs.length ? 'galw on' : 'galw'; if(!imgs.length) return;
 
-  var n=imgs.length;
-  g.style.height='0px';
-  var ct=g.parentNode.parentNode,
-      ft=document.querySelector('footer'),
-      others=ct.offsetHeight+ft.offsetHeight+60,
-      avail=window.innerHeight*0.9-others-20,
-      small=window.innerWidth<=768,
-      // INCREASED MAX SIZE LIMITS HERE
-      w=Math.min(small?9999:cfg.size, Math.round(window.innerWidth*0.65), Math.round(avail/1.33)),
-      h;
-  if(w<150)w=150;
-  h=Math.round(w*1.33);
+  var n=imgs.length; g.style.height='0px';
+  var ct=g.parentNode.parentNode, ft=document.querySelector('footer'), others=ct.offsetHeight+ft.offsetHeight+60,
+      avail=window.innerHeight*0.9-others-20, small=window.innerWidth<=768,
+      w=Math.min(small?9999:cfg.size, Math.round(window.innerWidth*0.7), Math.round(avail/1.33)), h;
+  if(w<150)w=150; h=Math.round(w*1.33);
 
-  var slots=Math.max(n,5),
-      step=360/slots,
-      rad=Math.round((w/2+20)/Math.tan(Math.PI/slots));
+  var slots=Math.max(n,5), step=360/slots, rad=Math.round((w/2+20)/Math.tan(Math.PI/slots));
 
-  g.style.height=(h+30)+'px';
-  ring.style.width=w+'px';
-  ring.style.height=h+'px';
-  ring.style.marginLeft=(-w/2)+'px';
-  ring.setAttribute('data-rad',rad);
-  ring.setAttribute('data-step',step);
-  shown=0;
-  $('cur').style.display='block';
+  g.style.height=(h+30)+'px'; ring.style.width=w+'px'; ring.style.height=h+'px'; ring.style.marginLeft=(-w/2)+'px';
+  ring.setAttribute('data-rad',rad); ring.setAttribute('data-step',step); shown=0; $('cur').style.display='block';
 
   imgs.forEach(function(o,i){
-    var c=document.createElement('div');
-    c.className='card';
-    var t='rotateY('+(i*step)+'deg) translateZ('+rad+'px)';
-    c.style.webkitTransform=t;
-    c.style.transform=t;
-    var im=document.createElement('img');
-    im.src=o.src;
-    im.alt='Book';
-    c.appendChild(im);
+    var c=document.createElement('div'); c.className='card';
+    var t='rotateY('+(i*step)+'deg) translateZ('+rad+'px)'; c.style.webkitTransform=t; c.style.transform=t;
+    var im=document.createElement('img'); im.src=o.src; im.alt='Book'; c.appendChild(im);
     c.onclick=function(){
-      $('lbi').src=o.src;
-      $('lbn').textContent=(i+1)+'/'+n;
-      
+      $('lbi').src=o.src; $('lbn').textContent=(i+1)+'/'+n;
       var targetLink = o.link;
-      if(targetLink && !targetLink.includes('ahkbw.html')) {
-         targetLink = 'ahkbw.html?book=' + targetLink;
-      } else if (!targetLink) {
-         targetLink = 'ahkbw.html';
-      }
-      
+      if(targetLink && !targetLink.includes('ahkbw.html')) { targetLink = 'ahkbw.html?book=' + targetLink; } else if (!targetLink) { targetLink = 'ahkbw.html'; }
       $('lba').setAttribute('href', targetLink);
-      
-      $('lb').classList.add('on');
-      lbOpen=true;
+      $('lb').classList.add('on'); lbOpen=true;
     };
     ring.appendChild(c);
   });
 }
 
-var shown=0,last=0,
-    raf=window.requestAnimationFrame||window.webkitRequestAnimationFrame||
-        function(f){setTimeout(function(){f(Date.now())},16)};
-
+var shown=0,last=0,raf=window.requestAnimationFrame||window.webkitRequestAnimationFrame||function(f){setTimeout(function(){f(Date.now())},16)};
 function tick(t){
   var dt=Math.min(.1,(t-last)/1000); last=t;
-  if(cfg.auto && !paused && !lbOpen && imgs.length>1)
-    ang=(ang+cfg.dir*360/cfg.spd*dt)%360;
-
+  if(cfg.auto && !paused && !lbOpen && imgs.length>1) ang=(ang+cfg.dir*360/cfg.spd*dt)%360;
   var r=$('ring');
   if(imgs.length){
-    var st=+r.getAttribute('data-step')||72,
-        a=((ang%360)+360)%360,
-        bi=0,bd=999;
-    for(var q=0;q<imgs.length;q++){
-      var df=Math.abs(a-q*st);
-      df=Math.min(df,360-df);
-      if(df<bd){bd=df;bi=q}
-    }
-    if(bi+1!==shown){
-      shown=bi+1;
-      $('cur').innerHTML='<b>'+shown+'</b> / '+imgs.length;
-    }
-  } else {
-    $('cur').style.display='none';
-  }
-
+    var st=+r.getAttribute('data-step')||72, a=((ang%360)+360)%360, bi=0,bd=999;
+    for(var q=0;q<imgs.length;q++){ var df=Math.abs(a-q*st); df=Math.min(df,360-df); if(df<bd){bd=df;bi=q} }
+    if(bi+1!==shown){ shown=bi+1; $('cur').innerHTML='<b>'+shown+'</b> / '+imgs.length; }
+  } else { $('cur').style.display='none'; }
   var tr='translateZ(-'+(r.getAttribute('data-rad')||0)+'px) rotateY('+(-ang)+'deg)';
-  r.style.webkitTransform=tr;
-  r.style.transform=tr;
-  raf(tick);
+  r.style.webkitTransform=tr; r.style.transform=tr; raf(tick);
 }
 
 function closeLb(){ $('lb').classList.remove('on'); lbOpen=false; }
-$('lbx').onclick=closeLb;
-$('lb').onclick=function(e){ if(e.target===$('lb')) closeLb(); };
+$('lbx').onclick=closeLb; $('lb').onclick=function(e){ if(e.target===$('lb')) closeLb(); };
 $('lbi').onclick=function(){ location.href=$('lba').getAttribute('href'); };
 
 var gl=$('gal');
-['mouseenter','touchstart'].forEach(function(e){
-  gl.addEventListener(e,function(){ if(cfg.pause) paused=true; });
-});
-['mouseleave','touchend','touchcancel'].forEach(function(e){
-  gl.addEventListener(e,function(){ paused=false; });
-});
+['mouseenter','touchstart'].forEach(function(e){ gl.addEventListener(e,function(){ if(cfg.pause) paused=true; }); });
+['mouseleave','touchend','touchcancel'].forEach(function(e){ gl.addEventListener(e,function(){ paused=false; }); });
 
 function thumbs(){
-  var t=$('th');
-  t.innerHTML='';
+  var t=$('th'); t.innerHTML='';
   imgs.forEach(function(o,i){
     var d=document.createElement('div');
-    d.innerHTML =
-      '<b>'+(i+1)+'/'+imgs.length+'</b>' +
-      '<img src="'+o.src+'" alt="">' +
-      '<button class="b">Copy URL</button>' +
-      '<button class="b r">Delete</button>' +
-      '<input type="text" placeholder="Book ID (e.g. book1)" ' +
-      'style="width:100%;margin-top:4px;padding:6px;font-size:12px;border:1px solid #ccc;border-radius:6px">';
-
+    d.innerHTML = '<b>'+(i+1)+'/'+imgs.length+'</b><img src="'+o.src+'" alt=""><button class="b">Copy URL</button><button class="b r">Delete</button><input type="text" placeholder="Book ID (e.g. book1)" style="width:100%;margin-top:4px;padding:6px;font-size:12px;border:1px solid #ccc;border-radius:6px">';
     var bs=d.querySelectorAll('button');
-    bs[0].onclick=function(){
-      try{ navigator.clipboard.writeText(o.src).then(function(){ flash('Image URL copied.'); }); }
-      catch(e){ flash('Copy not supported here.'); }
-    };
-    bs[1].onclick=function(){
-      if(!confirm('Delete this image?')) return;
-      var idx=imgs.indexOf(o);
-      if(idx<0) return;
-      imgs.splice(idx,1);
-      persistLocal();
-      render();
-      thumbs();
-      saveGalleryToCloud();
-    };
-
-    var li=d.querySelector('input');
-    li.value=o.link||'';
-    li.onchange=function(){
-      o.link=li.value.trim();
-      persistLocal();
-      flash('Link saved for image '+(i+1)+'.');
-      saveGalleryToCloud();
-    };
-
+    bs[0].onclick=function(){ try{ navigator.clipboard.writeText(o.src).then(function(){ flash('URL copied.'); }); }catch(e){ flash('Copy not supported.'); } };
+    bs[1].onclick=function(){ if(!confirm('Delete?')) return; var idx=imgs.indexOf(o); if(idx<0) return; imgs.splice(idx,1); persistLocal(); render(); thumbs(); saveGalleryToCloud(); };
+    var li=d.querySelector('input'); li.value=o.link||'';
+    li.onchange=function(){ o.link=li.value.trim(); persistLocal(); flash('Link saved.'); saveGalleryToCloud(); };
     t.appendChild(d);
   });
 }
 
 $('fi').onchange=function(e){
-  var fs=Array.prototype.slice.call(e.target.files);
-  flash('Compressing...');
-  var ok=0;
-
-  fs.reduce(function(p,f){
-    return p.then(function(){
-      return compress(f).then(function(d){
-        imgs.push({src:d, link:''});
-        ok++;
-      }).catch(function(){});
-    });
-  },Promise.resolve()).then(function(){
-    persistLocal();
-    render();
-    thumbs();
-    flash(ok+' image(s) compressed.');
-    saveGalleryToCloud();
-    $('fi').value='';
+  var fs=Array.prototype.slice.call(e.target.files); flash('Compressing...'); var ok=0;
+  fs.reduce(function(p,f){ return p.then(function(){ return compress(f).then(function(d){ imgs.push({src:d, link:''}); ok++; }).catch(function(){}); }); },Promise.resolve()).then(function(){
+    persistLocal(); render(); thumbs(); flash(ok+' images compressed.'); saveGalleryToCloud(); $('fi').value='';
   });
 };
 
-$('dl').onclick=function(){
-  var payload={
-    images: imgs.map(function(o){return{src:o.src,link:o.link||''}}),
-    cfg: cfg,
-    savedAt: Date.now()
-  };
-  var b=new Blob([JSON.stringify(payload)],{type:'application/json'}),
-      a=document.createElement('a');
-  a.href=URL.createObjectURL(b);
-  a.download='gallery.json';
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-};
-
+$('dl').onclick=function(){ var payload={ images: imgs.map(function(o){return{src:o.src,link:o.link||''}}), cfg: cfg, savedAt: Date.now() }; var b=new Blob([JSON.stringify(payload)],{type:'application/json'}),a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='gallery.json'; document.body.appendChild(a); a.click(); document.body.removeChild(a); };
 $('rSpd').oninput=function(){ $('rSv').textContent=this.value+'s'; };
 $('rSz').oninput=function(){ $('rSzv').textContent=this.value+'px'; };
-$('rSave').onclick=function(){
-  cfg={
-    auto:$('rAuto').checked,
-    spd:+$('rSpd').value,
-    dir:+$('rDir').value,
-    size:+$('rSz').value,
-    pause:$('rPause').checked
-  };
-  lsSet('ahk_cfg', cfg);
-  persistLocal();
-  render();
-  saveRotationToCloud().then(function(ok){
-    flash(ok ? 'Rotation saved to cloud.' : 'Rotation saved locally.');
-  });
-};
-
+$('rSave').onclick=function(){ cfg={ auto:$('rAuto').checked, spd:+$('rSpd').value, dir:+$('rDir').value, size:+$('rSz').value, pause:$('rPause').checked }; persistLocal(); render(); saveRotationToCloud().then(function(ok){ flash(ok ? 'Saved to cloud.' : 'Saved locally.'); }); };
 $('close').onclick=function(){ $('adm').classList.remove('on'); };
-$('lo').onclick=function(){
-  try{ sessionStorage.removeItem('ahk_sa'); }catch(e){}
-  if(auth && auth.currentUser){ try{ auth.signOut(); }catch(e){} }
-  isFirebaseAdmin=false;
-  $('adm').classList.remove('on');
-};
+$('lo').onclick=function(){ try{ sessionStorage.removeItem('ahk_sa'); }catch(e){} if(auth && auth.currentUser){ try{ auth.signOut(); }catch(e){} } isFirebaseAdmin=false; $('adm').classList.remove('on'); };
 
 window.addEventListener('resize',render);
 load(function(){ render(); raf(tick); });
