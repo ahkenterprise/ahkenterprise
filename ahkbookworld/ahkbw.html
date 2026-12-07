@@ -537,7 +537,7 @@ footer { background:#103d32; color:white; text-align:center; padding:20px 16px c
       </div>
       <div class="field full">
         <label>Public results (visitors can always rate &amp; comment)</label>
-        <p class="muted">Hidden results stay visible to you while signed in (marked 🔒). Set to Show when you are ready to make them public.</p>
+        <p class="muted">Hidden items are not displayed to anyone. Set to Show when you are ready to make them public.</p>
       </div>
       <div class="field">
         <label for="setShowViews">Views count</label>
@@ -806,8 +806,8 @@ let unsubscribeComments = null;
 let currentReviewBookId = null;
 
 let isAdminSession = false;
-const vis = k => isAdminSession || data[k] !== false;
-const lockMark = k => (isAdminSession && data[k] === false) ? ' <span title="Hidden from public">🔒</span>' : '';
+const vis = k => data[k] !== false;
+const lockMark = k => '';
 let currentUser = null;
 let _isClaimAdmin = false;
 let _adminTimeoutTimer = null;
@@ -1631,7 +1631,7 @@ function renderReviewModal(b) {
     <p id="ratingMsg" class="status" style="margin:2px 0 0; font-size:12px;"></p>`}
 
     <h3 style="margin:22px 0 8px; font-size:15px; color:var(--ink);">💬 Comments</h3>
-    ${isAdminSession ? '<p class="muted" style="margin:0 0 8px; font-size:11.5px;">🔐 Admin mode — you can delete any comment below.' + (data.showComments === false ? ' 🔒 Comments are hidden from the public.' : '') + '</p>' : ''}
+    ${isAdminSession ? '<p class="muted" style="margin:0 0 8px; font-size:11.5px;">🔐 Admin mode — you can delete any comment below.</p>' : ''}
     <div id="commentsList" class="comments-list">
       <p class="muted" style="font-size:13px;">Loading comments…</p>
     </div>
@@ -1649,7 +1649,8 @@ function renderCommentsList(comments) {
   const el = document.getElementById('commentsList');
   if (!el) return;
   if (!vis('showComments')) {
-    el.innerHTML = '<p class="muted" style="font-size:13px;">Your comment is welcome. Comments are reviewed by the author before they appear publicly.</p>';
+    el.innerHTML = '';
+    el.style.display = 'none';
     return;
   }
   if (!comments.length) {
