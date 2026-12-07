@@ -96,7 +96,7 @@ footer {
 
 .galw { display:none; width:100%; overflow:hidden; margin: 0 auto 34px }
 .galw.on { display:block }
-.gal { width:100%; -webkit-perspective:900px; perspective:900px; height:250px; position:relative }
+.gal { width:100%; -webkit-perspective:1200px; perspective:1200px; height:350px; position:relative }
 .ring {
   position:absolute; left:50%; top:10px; width:150px; height:200px; margin-left:-75px;
   -webkit-transform-style:preserve-3d; transform-style:preserve-3d;
@@ -221,11 +221,11 @@ footer {
     <div class="msg" id="um"></div>
     <h3>Gallery</h3>
     <div class="th" id="th"></div>
-    <h3>Rotation</h3>
+    <h3>Rotation Settings</h3>
     <div class="row"><label>Auto rotate</label><input type="checkbox" id="rAuto"></div>
     <div class="row"><label>Speed (sec / turn)</label><input type="range" id="rSpd" min="5" max="120" step="1"><span id="rSv"></span></div>
     <div class="row"><label>Direction</label><select id="rDir"><option value="1">Clockwise</option><option value="-1">Anti-clockwise</option></select></div>
-    <div class="row"><label>Card size</label><input type="range" id="rSz" min="100" max="380" step="10"></div>
+    <div class="row"><label>Card size</label><input type="range" id="rSz" min="150" max="400" step="10"><span id="rSzv"></span></div>
     <div class="row"><label>Pause on touch/hover</label><input type="checkbox" id="rPause"></div>
     <button class="b g" id="dl">Download gallery.json</button>
     <button class="b g" id="rSave">Save rotation</button>
@@ -314,7 +314,8 @@ function sha256(ascii){
 function hx(t){return sha256(unescape(encodeURIComponent(t)))}
 
 var $=function(i){return document.getElementById(i)};
-var imgs=[],cfg={auto:true,spd:30,dir:1,size:230,pause:true},
+// --- INCREASED DEFAULT SIZE HERE ---
+var imgs=[],cfg={auto:true,spd:30,dir:1,size:320,pause:true},
     db=null,ang=0,paused=false,lbOpen=false,idb=null,
     firestoreReady=false,unsubscribeGallery=null,unsubscribeSettings=null,
     currentUser=null,isFirebaseAdmin=false,auth=null;
@@ -502,6 +503,7 @@ function openAdm(){
   $('rSv').textContent=cfg.spd+'s';
   $('rDir').value=cfg.dir;
   $('rSz').value=cfg.size;
+  $('rSzv').textContent=cfg.size+'px';
   $('rPause').checked=cfg.pause;
   thumbs();
   $('adm').classList.add('on');
@@ -632,7 +634,7 @@ function compress(file){
 }
 
 function render(){
-  if(cfg.size===150) cfg.size=230;
+  if(cfg.size===150) cfg.size=320;
   var ring=$('ring'), g=$('gal');
   ring.innerHTML='';
   $('galw').className = imgs.length ? 'galw on' : 'galw';
@@ -645,14 +647,15 @@ function render(){
       others=ct.offsetHeight+ft.offsetHeight+60,
       avail=window.innerHeight*0.9-others-20,
       small=window.innerWidth<=768,
-      w=Math.min(small?9999:cfg.size, Math.round(window.innerWidth*0.5), Math.round(avail/1.33)),
+      // INCREASED MAX SIZE LIMITS HERE
+      w=Math.min(small?9999:cfg.size, Math.round(window.innerWidth*0.65), Math.round(avail/1.33)),
       h;
-  if(w<90)w=90;
+  if(w<150)w=150;
   h=Math.round(w*1.33);
 
   var slots=Math.max(n,5),
       step=360/slots,
-      rad=Math.round((w/2+10)/Math.tan(Math.PI/slots));
+      rad=Math.round((w/2+20)/Math.tan(Math.PI/slots));
 
   g.style.height=(h+30)+'px';
   ring.style.width=w+'px';
@@ -677,13 +680,10 @@ function render(){
       $('lbi').src=o.src;
       $('lbn').textContent=(i+1)+'/'+n;
       
-      // If the admin entered a full link, use it. Otherwise, format it with the book ID.
       var targetLink = o.link;
       if(targetLink && !targetLink.includes('ahkbw.html')) {
-         // If admin only typed "book1", make it "ahkbw.html?book=book1"
          targetLink = 'ahkbw.html?book=' + targetLink;
       } else if (!targetLink) {
-         // Fallback if no link is provided at all
          targetLink = 'ahkbw.html';
       }
       
@@ -822,6 +822,7 @@ $('dl').onclick=function(){
 };
 
 $('rSpd').oninput=function(){ $('rSv').textContent=this.value+'s'; };
+$('rSz').oninput=function(){ $('rSzv').textContent=this.value+'px'; };
 $('rSave').onclick=function(){
   cfg={
     auto:$('rAuto').checked,
