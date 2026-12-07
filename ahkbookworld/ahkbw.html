@@ -70,8 +70,7 @@ input[type="checkbox"] { width:auto; transform:scale(1.3); margin-right:8px; cur
   flex:1 0 280px; max-width:380px; scroll-snap-align:center;
   align-self:flex-start; height:max-content;
 }
-/* FIX: Ensure full cover is visible */
-.cover-wrapper { position:relative; width:100%; height:230px; background:#fff; overflow:hidden; display:flex; align-items:center; justify-content:center; }
+.cover-wrapper { position:relative; width:100%; height:230px; background:#e9eee9; overflow:hidden; }
 .cover-wrapper .cover { width:100%; height:100%; object-fit:contain; display:block; }
 .cover-placeholder { height:100%; display:grid; place-items:center; padding:20px; text-align:center; background:#e3ebe5; color:#245b45; font:bold 23px Georgia,serif; }
 .cover-layer { position:absolute; inset:0; width:100%; height:100%; }
@@ -798,8 +797,6 @@ let _isClaimAdmin = false;
 let _adminTimeoutTimer = null;
 let _lastCommentAt = 0;
 
-let deepLinkOpened = false;
-
 function loadCache() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
@@ -1113,19 +1110,6 @@ function startLiveSync() {
       renderAdminBooks();
       flashSync("☁ Catalogue updated");
       firestoreReady = true;
-      
-      // === DEEP LINK HANDLER ===
-      // Check URL for ?book=ID, and if found, open it automatically
-      const params = new URLSearchParams(window.location.search);
-      const bookId = params.get('book');
-      if (bookId && !deepLinkOpened) {
-        const book = data.books.find(x => x.id === bookId);
-        if (book) {
-          deepLinkOpened = true;
-          setTimeout(() => openReviews(bookId), 300);
-        }
-      }
-      // ========================
     },
     err => {
       console.warn("Books listen error:", err);
@@ -1643,571 +1627,831 @@ function renderCommentsList(comments) {
     return;
   }
   el.innerHTML = comments.map(c => {
-    const name = escapeHtml(c.name || 'Anonymous');
-    const text = escapeHtml(c.text || '');
-    const ts = c.ts && c.ts.toDate ? c.ts.toDate() : new Date(c.ts || Date.now());
-    const when = ts.toLocaleDateString();
-    const delBtn = isAdminSession
-      ? `<button class="comment-delete" onclick="deleteComment('${currentReviewBookId}','${c.id}')">Delete</button>`
-      : '';
+    const ts = c.ts && c.ts.toDate ? c.ts.toDate() : (c.ts ? new Date(c.ts) : null);
+    const when = ts ? formatTimeAgo(ts) : '';
     return `<div class="comment">
-      <div class="comment-head"><strong>${name}</strong><span class="muted">${when}</span></div>
-      <p class="comment-text">${text}</p>
-      ${delBtn}
+      <div class="comment-head">
+        <strong>${escapeHtml(c.name || 'Anonymous')}</strong>
+        <span class="muted">${escapeHtml(when)}</span>
+      </div>
+      <p class="comment-text">${escapeHtml(c.text || '')}</p>
+      ${isAdminSession ? `<button type="button" class="comment-delete" onclick="deleteComment('${escapeHtml(currentReviewBookId)}','${escapeHtml(c.id)}')" title="Admin: delete this comment">🗑 Admin Delete</button>` : ''}
     </div>`;
   }).join('');
 }
 
-window.postComment = async function(bookId) {
+function formatTimeAgo(date) {
+  const diff = Date.now() - date.getTime();
+  const s = Math.floor(diff / 1000);
+  if (s < 60) return 'just now';
+  const m = Math.floor(s / 60);
+  if (m < 60) return m + 'm ago';
+  const h = Math.floor(m / 60);
+  if (h < 24) return h + 'h ago';
+  const d = Math.floor(h / 24);
+  if (d < 30) return d + 'd ago';
+  return date.toLocaleDateString();
+}
+
+async function postComment(bookId) {
   const nameEl = document.getElementById('commentName');
   const textEl = document.getElementById('commentText');
   const statusEl = document.getElementById('commentStatus');
-  const name = (nameEl?.value || '').trim() || 'Anonymous';
-  const text = (textEl?.value || '').trim();
-  if (!text) { if(statusEl) statusEl.textContent = 'Please write a comment first.'; return; }
-  if (text.length > 500) { if(statusEl) statusEl.textContent = 'Comment is too long (max 500 chars).'; return; }
+  if (!nameEl || !textEl) return;
+
   const now = Date.now();
   if (now - _lastCommentAt < COMMENT_COOLDOWN_MS) {
-    if(statusEl) statusEl.textContent = 'Please wait a moment before posting again.';
+    const secs = Math.ceil((COMMENT_COOLDOWN_MS - (now - _lastCommentAt)) / 1000);
+    statusEl.textContent = `Please wait ${secs}s before posting again.`;
     return;
   }
+
+  const name = (nameEl.value || 'Anonymous').trim().slice(0, 50) || 'Anonymous';
+  const text = (textEl.value || '').trim().slice(0, 500);
+
+  if (!text) { statusEl.textContent = 'Please write a comment first.'; return; }
+  statusEl.textContent = 'Posting…';
+
   try {
-    const { addDoc } = await import("https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js");
-    await addDoc(collection(db, 'books', bookId, 'comments'), {
-      name, text, ts: serverTimestamp()
-    });
-    _lastCommentAt = now;
-    if (textEl) textEl.value = '';
-    if (statusEl) statusEl.textContent = '✅ Comment posted!';
+    const ref = doc(collection(db, 'books', bookId, 'comments'));
+    await setDoc(ref, { name, text, ts: serverTimestamp() });
+    _lastCommentAt = Date.now();
+    textEl.value = '';
+    nameEl.value = '';
+    statusEl.textContent = 'Comment posted! ✅';
+    setTimeout(() => { statusEl.textContent = ''; }, 2500);
   } catch (e) {
     console.error(e);
-    if(statusEl) statusEl.textContent = 'Could not post comment. Please try again.';
+    statusEl.textContent = 'Could not post comment. Please check your connection.';
   }
-};
+}
 
-window.deleteComment = async function(bookId, commentId) {
-  if (!isAdminSession) return;
-  if (!confirm('Delete this comment?')) return;
+async function deleteComment(bookId, commentId) {
+  if (!isAdminSession || !_requireAdmin()) {
+    alert('Only the administrator can delete comments.');
+    return;
+  }
+  if (!confirm('Delete this comment? This cannot be undone.')) return;
   try {
     await deleteDoc(doc(db, 'books', bookId, 'comments', commentId));
-    flashSync("🗑 Comment deleted");
   } catch (e) {
-    console.error(e);
     alert('Could not delete comment.');
+    console.error(e);
   }
-};
+}
 
-window.submitRating = submitRating;
-window.toggleDesc = toggleDesc;
-window.toggleCover = toggleCover;
-window.revertToCover = revertToCover;
-window.reopenVideo = reopenVideo;
-window.playManualVideo = playManualVideo;
-window.closeReviewModal = closeReviewModal;
-window.scrollBooks = scrollBooks;
-window.updateScrollButtons = updateScrollButtons;
-window.openAdmin = openAdmin;
-window.signOutAdmin = signOutAdmin;
-window.closeAdmin = closeAdmin;
-window.searchPlatform = searchPlatform;
-window.openPothi = openPothi;
-window.clearImage = clearImage;
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    const m = document.getElementById('reviewModal');
+    if (m && !m.classList.contains('hidden')) closeReviewModal();
+  }
+});
+document.addEventListener('DOMContentLoaded', () => {
+  const m = document.getElementById('reviewModal');
+  if (m) m.addEventListener('click', e => { if (e.target.id === 'reviewModal') closeReviewModal(); });
+});
 
 function renderBooks(preserveScroll = false) {
-  const container = document.getElementById('books');
-  if (!container) return;
-  const scrollLeft = container.scrollLeft;
-  const search = (document.getElementById('search')?.value || '').toLowerCase().trim();
-  const sort = document.getElementById('sort')?.value || 'default';
-  let books = [...data.books];
+  const term = document.getElementById("search").value.toLowerCase().trim();
+  const root = document.getElementById("books");
+  const prevScroll = preserveScroll ? root.scrollLeft : 0;
 
-  if (search) {
-    books = books.filter(b =>
-      (b.title||'').toLowerCase().includes(search) ||
-      (b.description||'').toLowerCase().includes(search) ||
-      (b.author||'').toLowerCase().includes(search)
-    );
+  let books = data.books.filter(b => !b.hidden && !b.archived &&
+    ((b.title||"") + " " + (b.author||"") + " " + (b.description||"")).toLowerCase().includes(term));
+  if (document.getElementById("sort").value === "title") {
+    books.sort((a, b) => (a.title||"").localeCompare(b.title||""));
   }
 
-  if (sort === 'title') books.sort((a,b) => (a.title||'').localeCompare(b.title||''));
-
   if (!books.length) {
-    container.innerHTML = '<p class="muted" style="padding:20px;">No books match your search.</p>';
+    root.innerHTML = "<p style='padding-left:14px;'>No matching books found.</p>";
+    if (!preserveScroll) root.scrollLeft = 0;
+    updateScrollButtons();
     return;
   }
 
-  container.innerHTML = books.map(b => renderBookCard(b)).join('');
-  if (preserveScroll) container.scrollLeft = scrollLeft;
-  updateBookStatsUI();
-  updateScrollButtons();
-}
+  root.innerHTML = books.map(b => {
+    const cover     = safeImageUrl(b.cover);
+    const backCover = safeImageUrl(b.backCover);
+    const amazon    = safeUrl(b.amazon);
+    const pothiBuy  = safeUrl(b.pothiBuy) || safeUrl(data.pothiCommonUrl) || POTHI_BASE;
+    const hasVideo  = String(b.videoUrl || "").trim().length > 0;
+    const stat      = getStat(b.id);
+    const googleSearchUrl = `https://www.google.com/search?q=${encodeURIComponent(b.title + ' ' + b.author + ' book')}`;
+    const markets = MARKETPLACES
+      .filter(([, code]) => safeUrl((b.markets || {})[code]))
+      .map(([name, code]) => `<a class="btn" target="_blank" rel="noopener" href="${escapeHtml(safeUrl(b.markets[code]))}">${escapeHtml(name)}</a>`).join("");
 
-function renderBookCard(b) {
-  const cover = safeImageUrl(b.cover);
-  const backCover = safeImageUrl(b.backCover);
-  const videoFirst = data.mediaFirst === "video" && b.videoUrl;
-  const hasVideo = !!b.videoUrl;
-  const marketLinks = Object.entries(b.markets || {}).filter(([_,u]) => u);
-  const pothi = b.pothi || {};
-  const pothiAny = pothi.ebook || pothi.paper || pothi.hardcover || b.pothiBuy;
-  const descText = b.description || '';
-  const showReadMore = descText.length > 200;
+    const pothi = b.pothi || {};
+    // BYPASS safeUrl SO THE BUTTON SHOWS NO MATTER WHAT IS PASTED
+    const pothiEbook     = String(pothi.ebook || "").trim();
+    const pothiPaper     = String(pothi.paper || "").trim();
+    const pothiHardcover = String(pothi.hardcover || "").trim();
+    
+    const pothiFormatButtons = [
+      pothiEbook     ? `<a class="btn" href="${escapeHtml(pothiEbook)}"     target="_blank" rel="noopener">📱 Ebook</a>`     : "",
+      pothiPaper     ? `<a class="btn" href="${escapeHtml(pothiPaper)}"     target="_blank" rel="noopener">📖 Paperback</a>` : "",
+      pothiHardcover ? `<a class="btn" href="${escapeHtml(pothiHardcover)}" target="_blank" rel="noopener">📚 Hardcover</a>` : ""
+    ].filter(Boolean).join("");
+    
+    const pothiBrowseLink = data.pothiCommonUrl || POTHI_BASE;
+    const pothiBrowseBtn = `<a class="btn" href="${escapeHtml(pothiBrowseLink)}" target="_blank" rel="noopener">🛒 Browse Pothi.com</a>`;
 
-  return `
-  <article class="card" data-book-id="${escapeHtml(b.id)}">
-    <div class="cover-wrapper">
-      <div class="cover-front-${b.id}" id="cover-front-${b.id}" style="display:${videoFirst ? 'none':'block'}">
-        ${cover
-          ? `<img class="cover" src="${escapeHtml(cover)}" alt="${escapeHtml(b.title)}" onerror="coverError(this)" data-title="${escapeHtml(b.title)}" loading="lazy">`
-          : `<div class="cover-placeholder">${escapeHtml(b.title)}</div>`}
-        ${backCover ? `<button class="flip-btn" onclick="toggleCover('${b.id}','back')" title="View back cover">VIEW BACK</button>` : ''}
-      </div>
-      ${backCover ? `<div id="cover-back-${b.id}" style="display:none; position:absolute; inset:0;">
-          <img class="cover" src="${escapeHtml(backCover)}" alt="Back cover" onerror="coverError(this)" loading="lazy">
-          <button class="flip-btn" onclick="toggleCover('${b.id}','front')" style="left:0; right:auto; border-left:none; border-right:1px solid var(--gold); border-radius:0 6px 6px 0;" title="View front cover">VIEW FRONT</button>
-        </div>` : ''}
-      ${hasVideo ? `<div id="video-wrap-${b.id}" class="video-thumbnail" style="display:${videoFirst ? 'block':'none'};">
-          ${getVideoEmbedHtml(b.videoUrl, b.id, true, b.cover)}
-          ${videoFirst ? `<button class="close-video-btn" onclick="event.stopPropagation(); revertToCover('${b.id}')" title="Close Video">✕</button>` : ''}
-        </div>` : ''}
-      ${(!videoFirst && hasVideo) ? `<div class="cover-note" style="cursor:pointer;" onclick="reopenVideo('${b.id}')">▶ Click to play video</div>` : ''}
-    </div>
-    <div class="card-body">
-      <h3>${escapeHtml(b.title)}</h3>
-      <div class="author">By ${escapeHtml(b.author || 'Author')}${hasVideo ? ' • Has Video' : ''}</div>
+    const coverHtml = cover
+      ? `<img class="cover" src="${escapeHtml(cover)}" alt="Cover of ${escapeHtml(b.title)}" data-title="${escapeHtml(b.title)}" onerror="coverError(this)">`
+      : `<div class="cover-placeholder">${escapeHtml(b.title)}</div>`;
+    const backCoverHtml = backCover
+      ? `<img class="cover" src="${escapeHtml(backCover)}" alt="Back Cover of ${escapeHtml(b.title)}" data-title="Back Cover Missing" onerror="coverError(this)">`
+      : `<div class="cover-placeholder">Back Cover Not Available</div>`;
 
-      ${data.showRatings === false ? '' : `
-      <div class="book-stats">
-        <div class="stat-item">👁 <span id="views-${b.id}">0</span></div>
-        <div class="stat-item" id="rating-${b.id}"><span class="rating-stars">☆☆☆☆☆</span> <span class="muted">No ratings</span></div>
-      </div>`}
+    const showR = data.showRatings !== false;
+    const videoFirst = hasVideo && data.mediaFirst !== "cover";
+    const ratingStarsHtml = !showR ? "" : stat.ratingCount > 0
+      ? `<span class="rating-stars">${starsString(stat.avg)}</span> <strong>${stat.avg.toFixed(1)}</strong> <span class="muted">(${stat.ratingCount})</span>`
+      : `<span style="color:#b6bdb8;">☆☆☆☆☆</span> <span class="muted">No ratings</span>`;
 
-      <p class="description" id="desc-${b.id}">${escapeHtml(descText)}</p>
-      ${showReadMore ? `<button class="read-more-btn" id="btn-desc-${b.id}" onclick="toggleDesc('${b.id}')">Read More</button>` : ''}
-
-      <div class="buy-row">
-        ${b.amazon ? `<a class="buy-btn buy-amazon" href="${escapeHtml(b.amazon)}" target="_blank" rel="noopener">
-          <span class="buy-ico">🛒</span>
-          <span class="buy-txt"><small>Worldwide</small><b>Buy on Amazon</b></span>
-        </a>` : ''}
-        ${pothiAny ? `<a class="buy-btn buy-pothi" href="${escapeHtml(b.pothiBuy || data.pothiCommonUrl || POTHI_BASE)}" target="_blank" rel="noopener">
-          <span class="buy-ico">📖</span>
-          <span class="buy-txt"><small>Indian Edition</small><b>Buy on Pothi</b></span>
-        </a>` : ''}
-      </div>
-
-      <div class="card-actions engage-row">
-        <button class="gold" onclick="openReviews('${b.id}')">⭐ Rate &amp; Review</button>
-        <button class="share-btn" onclick="shareBook('${b.id}')">
-          <svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg>
-          Share Book
-        </button>
-      </div>
-
-      ${marketLinks.length ? `
-      <details class="market-box">
-        <summary><span class="mk-ico">🛍</span> More ways to buy <span class="mk-chev">▼</span></summary>
-        <div class="market-grid">
-          ${marketLinks.map(([code,u]) => {
-            const label = MARKETPLACES.find(m => m[1]===code)?.[0] || code.toUpperCase();
-            return `<a href="${escapeHtml(u)}" target="_blank" rel="noopener">${label}</a>`;
-          }).join('')}
+    return `<article class="card">
+      <div class="cover-wrapper">
+        <div id="cover-front-${b.id}" class="cover-layer" style="display: ${videoFirst ? 'none' : 'block'};">
+          ${coverHtml}
+          ${hasVideo ? `<div class="cover-note" style="cursor:pointer;" onclick="reopenVideo('${b.id}')">▶ Click to play video</div>` : ""}
+          ${backCover ? `<button class="flip-btn" onclick="event.stopPropagation(); toggleCover('${b.id}', 'back')">View Back</button>` : ""}
         </div>
-      </details>` : ''}
-
-      ${pothi.ebook || pothi.paper || pothi.hardcover ? `
-      <div class="pothi-section">
-        <div class="pothi-label">🇮🇳 Pothi Formats</div>
-        <div class="pothi-buttons">
-          ${pothi.ebook ? `<a class="btn pothi-ebook" href="${escapeHtml(pothi.ebook)}" target="_blank" rel="noopener">📱 Ebook</a>` : ''}
-          ${pothi.paper ? `<a class="btn pothi-paper" href="${escapeHtml(pothi.paper)}" target="_blank" rel="noopener">📖 Paperback</a>` : ''}
-          ${pothi.hardcover ? `<a class="btn pothi-hardcover" href="${escapeHtml(pothi.hardcover)}" target="_blank" rel="noopener">📚 Hardcover</a>` : ''}
-          <a class="btn pothi-browse" href="${escapeHtml(data.pothiCommonUrl || POTHI_BASE)}" target="_blank" rel="noopener">Browse Pothi</a>
+        <div id="cover-back-${b.id}" class="cover-layer" style="display: none;">
+          ${backCoverHtml}
+          <button class="flip-btn" onclick="event.stopPropagation(); toggleCover('${b.id}', 'front')">View Front</button>
         </div>
-      </div>` : ''}
-    </div>
-  </article>`;
-}
+        <div id="video-wrap-${b.id}" class="video-thumbnail" style="display: ${videoFirst ? 'block' : 'none'};">
+          ${videoFirst ? getVideoEmbedHtml(b.videoUrl, b.id, true, cover) : ""}
+          ${videoFirst ? `<button class="close-video-btn" onclick="event.stopPropagation(); revertToCover('${b.id}')" title="Close Video">✕</button>` : ""}
+        </div>
+      </div>
+      <div class="card-body">
+        <h3>${escapeHtml(b.title)}</h3>
+        <div class="author">By ${escapeHtml(b.author || "Author")} ${hasVideo ? ' • <span style="color:var(--accent)">Has Video</span>' : ''}</div>
 
-window.shareBook = async function(bookId) {
-  const b = data.books.find(x => x.id === bookId);
-  if (!b) return;
-  const url = `${location.origin}${location.pathname}?book=${encodeURIComponent(bookId)}`;
-  const shareData = {
-    title: b.title,
-    text: `${b.title} by ${b.author || 'Abdul Hameed Kunhi'}`,
-    url
-  };
-  if (navigator.share) {
-    try { await navigator.share(shareData); } catch(e) {}
+        <div class="book-stats" onclick="openReviews('${b.id}')" style="cursor:pointer;" role="button" tabindex="0" title="See reviews">
+          <span class="stat-item">👁 <strong id="views-${b.id}">${stat.views.toLocaleString()}</strong> views</span>
+          ${showR ? `<span class="stat-item" id="rating-${b.id}">${ratingStarsHtml}</span>` : ""}
+        </div>
+
+        <p class="description" id="desc-${b.id}">${escapeHtml(b.description || "Discover this book and explore its ideas.")}</p>
+        <button class="read-more-btn hidden" id="btn-desc-${b.id}" onclick="toggleDesc('${b.id}')">Read More</button>
+
+        ${(amazon || pothiBuy) ? `<div class="buy-row">
+          ${amazon ? `<a class="buy-btn buy-amazon" href="${escapeHtml(amazon)}" target="_blank" rel="noopener"><span class="buy-ico">🛒</span><span class="buy-txt"><small>Worldwide</small><b>Buy on Amazon</b></span></a>` : ""}
+          ${pothiBuy ? `<a class="buy-btn buy-pothi" href="${escapeHtml(pothiBuy)}" target="_blank" rel="noopener"><span class="buy-ico">📖</span><span class="buy-txt"><small>Indian Edition</small><b>Buy on Pothi</b></span></a>` : ""}
+        </div>` : ""}
+        <div class="card-actions engage-row" style="margin-top:10px;">
+          <button class="gold" onclick="openReviews('${b.id}')">${showR ? "⭐ Rate &amp; Review" : "💬 Comments"}</button>
+          <button class="share-btn" onclick="toggleSharePop('${b.id}')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg>Share Book</button>
+        </div>
+        <div class="share-pop" id="sp-${b.id}">
+          ${amazon ? `<button type="button" onclick="shareLink('${b.id}','amazon')">🛒 Amazon</button>` : ""}
+          <button type="button" onclick="shareLink('${b.id}','pothi')">📖 Pothi</button>
+          <button type="button" onclick="shareLink('${b.id}','page')">🔗 Page</button>
+        </div>
+        <details class="market-box more-buy"><summary><span class="mk-ico">🛍</span><span>More ways to buy</span><span class="mk-chev">▼</span></summary>
+          ${markets ? `<div class="mb-label">Amazon marketplaces</div><div class="market-grid">${markets}</div>` : ""}
+          <div class="mb-label">Pothi.com</div><div class="market-grid">${pothiFormatButtons}${pothiBrowseBtn}</div>
+          <a href="${googleSearchUrl}" target="_blank" rel="noopener" class="muted gsearch">Search on Google for more options</a>
+        </details>
+      </div>
+    </article>`;
+  }).join("");
+
+  if (preserveScroll) {
+    requestAnimationFrame(() => { root.scrollLeft = prevScroll; });
   } else {
-    try {
-      await navigator.clipboard.writeText(url);
-      flashSync("🔗 Link copied to clipboard");
-    } catch(e) {
-      prompt("Copy this link:", url);
-    }
+    root.scrollLeft = 0;
   }
-};
 
-function resetForm() {
-  document.getElementById('bookForm').reset();
-  document.getElementById('bookId').value = '';
-  document.getElementById('title').value = '';
-  document.getElementById('author').value = 'Abdul Hameed Kunhi';
-  document.getElementById('description').value = '';
-  document.getElementById('cover').value = '';
-  document.getElementById('backCover').value = '';
-  document.getElementById('videoUrl').value = '';
-  document.getElementById('amazon').value = '';
-  document.getElementById('pothiBuy').value = '';
-  document.getElementById('pothiEbook').value = '';
-  document.getElementById('pothiPaper').value = '';
-  document.getElementById('pothiHardcover').value = '';
-  document.getElementById('isHidden').checked = false;
-  document.getElementById('coverPreview').innerHTML = '';
-  document.getElementById('backCoverPreview').innerHTML = '';
-  document.getElementById('videoPreview').innerHTML = '';
-  document.querySelectorAll('#marketFields input').forEach(i => i.value = '');
-  document.getElementById('adminStatus').textContent = '';
-  document.getElementById('adminBookList').scrollIntoView({ behavior: 'smooth' });
+  setTimeout(() => {
+    document.querySelectorAll('.description').forEach(el => {
+      if (el.scrollHeight > el.clientHeight + 2) {
+        const btn = el.nextElementSibling;
+        if (btn && btn.classList.contains('read-more-btn')) btn.classList.remove('hidden');
+      }
+    });
+    updateScrollButtons();
+    updateBookStatsUI();
+    books.forEach(bk => trackView(bk.id));
+  }, 50);
 }
 
-function renderMarketFields() {
-  const el = document.getElementById('marketFields');
-  if (!el) return;
-  el.innerHTML = MARKETPLACES.map(([name, code]) =>
-    `<div class="field">
-      <label for="market-${code}">${name} (amazon.${code})</label>
-      <input id="market-${code}" type="url" placeholder="https://www.amazon.${code}/dp/...">
-    </div>`
-  ).join('');
-}
+const appUrl = window.location.href;
+const shareText = "Discover books by Abdul Hameed Kunhi. Discover. Learn. Grow.";
 
-function loadSocials() {
-  const s = data.socials || {};
-  const map = {
-    socialWhatsApp: s.whatsapp || '',
-    socialFacebook: s.facebook || '',
-    socialInstagram: s.instagram || '',
-    socialYouTube: s.youtube || '',
-    socialTelegram: s.telegram || ''
-  };
-  Object.entries(map).forEach(([id, v]) => {
-    const el = document.getElementById(id);
-    if (el) el.value = v;
-  });
-}
-
-async function saveSocials() {
-  if (!_requireAdmin()) return;
-  data.socials = {
-    whatsapp: document.getElementById('socialWhatsApp').value.trim(),
-    facebook: document.getElementById('socialFacebook').value.trim(),
-    instagram: document.getElementById('socialInstagram').value.trim(),
-    youtube: document.getElementById('socialYouTube').value.trim(),
-    telegram: document.getElementById('socialTelegram').value.trim()
-  };
-  saveCache();
-  renderProfileLinks();
-  await pushSettingsToCloud();
-  flashSync("☁ Social links saved");
-}
-
-function renderProfileLinks() {
-  const el = document.getElementById('profileLinks');
-  if (!el) return;
-  const s = data.socials || {};
-  const iconMap = {
-    whatsapp: { label: "WhatsApp", cls: "s-wa", svg: '<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>' },
-    facebook: { label: "Facebook", cls: "s-fb", svg: '<path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>' },
-    instagram: { label: "Instagram", cls: "s-em", svg: '<rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>' },
-    youtube: { label: "YouTube", cls: "s-danger", svg: '<path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2A29 29 0 0 0 23 11.75a29 29 0 0 0-.46-5.33z"/><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"/>' },
-    telegram: { label: "Telegram", cls: "s-tg", svg: '<path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>' }
-  };
-  const links = Object.entries(s).filter(([k,v]) => v).map(([k, v]) => {
-    const cfg = iconMap[k];
-    if (!cfg) return '';
-    return `<a class="sicon ${cfg.cls}" href="${escapeHtml(v)}" target="_blank" rel="noopener" title="${cfg.label}" aria-label="${cfg.label}"><svg viewBox="0 0 24 24">${cfg.svg}</svg></a>`;
-  }).join('');
-  el.innerHTML = links;
-}
-
-function loadPublicUrl() {
-  const el = document.getElementById('publicUrl');
-  if (el) el.value = data.publicUrl || '';
-  const pothiEl = document.getElementById('pothiCommonUrl');
-  if (pothiEl) pothiEl.value = data.pothiCommonUrl || '';
-}
-
-async function saveAppSettings() {
-  if (!_requireAdmin()) return;
-  data.publicUrl = document.getElementById('publicUrl').value.trim();
-  data.pothiCommonUrl = document.getElementById('pothiCommonUrl').value.trim();
-  data.showRatings = document.getElementById('setShowRatings').value === 'show';
-  data.mediaFirst = document.getElementById('setMediaFirst').value === 'cover' ? 'cover' : 'video';
-  data.shareOpen = document.getElementById('setShareOpen').value === 'open';
-  saveCache();
-  await pushSettingsToCloud();
-  renderBooks();
-  updateQR();
-  flashSync("☁ Settings saved");
-}
-
-function renderAdminBooks() {
-  const el = document.getElementById('adminBookList');
-  if (!el) return;
-  if (!data.books.length) { el.innerHTML = '<p class="muted">No books yet.</p>'; return; }
-  el.innerHTML = data.books.map(b => `
-    <div class="admin-book-row ${b.hidden ? 'is-hidden' : ''}">
-      <div style="flex:1; min-width:120px;">
-        <strong>${escapeHtml(b.title)}</strong>
-        ${b.hidden ? '<span class="badge-hidden">HIDDEN</span>' : ''}
-      </div>
-      <div class="row-actions">
-        <button class="light" onclick="editBook('${b.id}')">Edit</button>
-        <button class="warning" onclick="toggleHidden('${b.id}')">${b.hidden ? 'Show' : 'Hide'}</button>
-        <button class="danger" onclick="deleteBook('${b.id}')">Delete</button>
-      </div>
-    </div>
-  `).join('');
-}
-
-window.editBook = function(id) {
-  const b = data.books.find(x => x.id === id);
-  if (!b) return;
-  document.getElementById('bookId').value = b.id;
-  document.getElementById('title').value = b.title || '';
-  document.getElementById('author').value = b.author || '';
-  document.getElementById('description').value = b.description || '';
-  document.getElementById('cover').value = b.cover || '';
-  document.getElementById('backCover').value = b.backCover || '';
-  document.getElementById('videoUrl').value = b.videoUrl || '';
-  document.getElementById('amazon').value = b.amazon || '';
-  document.getElementById('pothiBuy').value = b.pothiBuy || '';
-  document.getElementById('pothiEbook').value = b.pothi?.ebook || '';
-  document.getElementById('pothiPaper').value = b.pothi?.paper || '';
-  document.getElementById('pothiHardcover').value = b.pothi?.hardcover || '';
-  document.getElementById('isHidden').checked = b.hidden === true;
-  document.querySelectorAll('#marketFields input').forEach(input => {
-    const code = input.id.replace('market-','');
-    input.value = (b.markets && b.markets[code]) || '';
-  });
-  document.getElementById('cover').dispatchEvent(new Event('input'));
-  document.getElementById('backCover').dispatchEvent(new Event('input'));
-  document.getElementById('bookForm').scrollIntoView({ behavior:'smooth' });
-};
-
-window.toggleHidden = async function(id) {
-  if (!_requireAdmin()) return;
-  const b = data.books.find(x => x.id === id);
-  if (!b) return;
-  b.hidden = !b.hidden;
-  saveCache();
-  renderAdminBooks();
-  renderBooks();
-  await pushBookToCloud(b);
-};
-
-window.deleteBook = async function(id) {
-  if (!_requireAdmin()) return;
-  if (!confirm('Delete this book permanently?')) return;
-  data.books = data.books.filter(b => b.id !== id);
-  saveCache();
-  renderAdminBooks();
-  renderBooks();
-  await deleteBookFromCloud(id);
-};
-
-document.getElementById('bookForm').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  if (!_requireAdmin()) return;
-  const id = document.getElementById('bookId').value || ('book_' + Date.now());
-  const markets = {};
-  document.querySelectorAll('#marketFields input').forEach(input => {
-    const code = input.id.replace('market-','');
-    if (input.value.trim()) markets[code] = input.value.trim();
-  });
-  
-  const book = {
-    id,
-    title: document.getElementById('title').value.trim(),
-    author: document.getElementById('author').value.trim(),
-    description: document.getElementById('description').value.trim(),
-    cover: document.getElementById('cover').value.trim(),
-    backCover: document.getElementById('backCover').value.trim(),
-    videoUrl: document.getElementById('videoUrl').value.trim(),
-    amazon: document.getElementById('amazon').value.trim(),
-    pothiBuy: document.getElementById('pothiBuy').value.trim(),
-    markets,
-    pothi: {
-      ebook: document.getElementById('pothiEbook').value.trim(),
-      paper: document.getElementById('pothiPaper').value.trim(),
-      hardcover: document.getElementById('pothiHardcover').value.trim()
-    },
-    hidden: document.getElementById('isHidden').checked,
-    archived: false
-  };
-
-  const ok = await pushBookToCloud(book);
-  if (ok) {
-    document.getElementById('adminStatus').textContent = '✅ Book saved successfully.';
-    resetForm();
-  }
-});
-
-async function exportData() {
-  const dump = {
-    books: data.books,
-    socials: data.socials,
-    publicUrl: data.publicUrl,
-    pothiCommonUrl: data.pothiCommonUrl,
-    showRatings: data.showRatings,
-    mediaFirst: data.mediaFirst,
-    shareOpen: data.shareOpen,
-    exportedAt: new Date().toISOString()
-  };
-  const b = new Blob([JSON.stringify(dump, null, 2)], {type:'application/json'});
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(b);
-  a.download = `ahk-books-backup-${new Date().toISOString().slice(0,10)}.json`;
-  document.body.appendChild(a); a.click(); document.body.removeChild(a);
-}
-
-async function importData(evt) {
-  const f = evt.target.files[0];
-  if (!f) return;
-  try {
-    const text = await f.text();
-    const parsed = JSON.parse(text);
-    if (!parsed.books) throw new Error('Invalid backup file.');
-    if (!confirm('This will overwrite your current catalogue. Continue?')) return;
-    data = { ...data, ...parsed };
-    saveCache();
-    for (const b of data.books) await pushBookToCloud(b);
-    flashSync("☁ Imported and synced");
-    renderBooks();
-    renderAdminBooks();
-  } catch (e) {
-    alert('Import failed: ' + e.message);
-  }
-}
-
-function renderBackupAge() {
-  const el = document.getElementById('backupAge');
-  if (!el) return;
-  const ts = parseInt(localStorage.getItem(LAST_BACKUP_KEY) || '0', 10);
-  if (!ts) { el.textContent = "No backup yet."; return; }
-  const days = Math.floor((Date.now() - ts) / (1000*60*60*24));
-  el.textContent = `Last backup: ${days === 0 ? 'today' : days + ' day(s) ago'}.`;
-}
-
-function updateQR() {
-  const img = document.getElementById('qrImage');
-  const status = document.getElementById('qrStatus');
-  if (!img) return;
-  const url = (data.publicUrl || location.href.split('?')[0]);
-  img.src = `${QR_API}?text=${encodeURIComponent(url)}&size=300&dark=103d32&light=ffffff&ecLevel=M`;
-  if (status) status.textContent = url;
-}
-
-function downloadQR() {
-  const img = document.getElementById('qrImage');
-  if (!img) return;
-  const a = document.createElement('a');
-  a.href = img.src;
-  a.download = 'ahk-books-qr.png';
-  document.body.appendChild(a); a.click(); document.body.removeChild(a);
-}
-
-function printQR() {
-  const img = document.getElementById('qrImage');
-  if (!img) return;
-  const w = window.open('', '_blank');
-  w.document.write(`<html><body style="text-align:center; padding:40px;"><h2>Abdul Hameed Kunhi | Book World</h2><img src="${img.src}" style="max-width:320px;"><p style="color:#666;">Scan to browse the collection</p></body></html>`);
-  w.document.close();
-  setTimeout(() => w.print(), 500);
+function currentShareTarget() {
+  return safeUrl(data.publicUrl || "") || appUrl;
 }
 
 function setupShare() {
-  const url = (data.publicUrl || location.href.split('?')[0]);
-  const title = "Abdul Hameed Kunhi | Book World";
-  const wa = document.getElementById('waShare');
-  if (wa) wa.href = `https://wa.me/?text=${encodeURIComponent(title + ' ' + url)}`;
-  const fb = document.getElementById('fbShare');
-  if (fb) fb.href = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`;
-  const tg = document.getElementById('tgShare');
-  if (tg) tg.href = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(title)}`;
-  const em = document.getElementById('emailShare');
-  if (em) em.href = `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(url)}`;
+  const target = currentShareTarget();
+  document.getElementById("waShare").href = "https://wa.me/?text=" + encodeURIComponent(shareText + " " + target);
+  document.getElementById("fbShare").href = "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(target);
+  document.getElementById("tgShare").href = "https://t.me/share/url?url=" + encodeURIComponent(target) + "&text=" + encodeURIComponent(shareText);
+  document.getElementById("emailShare").href = "mailto:?subject=" + encodeURIComponent("Discover these books") + "&body=" + encodeURIComponent(shareText + "\n" + target);
 }
 
-function shareApp() {
-  const url = (data.publicUrl || location.href.split('?')[0]);
+async function copyText(text, message) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+    } else {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.left = "-999999px";
+      document.body.appendChild(ta);
+      ta.focus(); ta.select();
+      document.execCommand('copy');
+      ta.remove();
+    }
+    flashSync("📋 " + message);
+    const el = document.getElementById("shareStatus");
+    if (el) el.textContent = message;
+  } catch (err) { alert(message + "\n\n" + text); }
+}
+
+async function shareApp() {
+  const target = currentShareTarget();
   if (navigator.share) {
-    navigator.share({title: "Abdul Hameed Kunhi | Book World", url}).catch(()=>{});
-  } else {
-    copyText(url, 'App link copied');
+    try { await navigator.share({ title: "Books by Abdul Hameed Kunhi", text: shareText, url: target }); return; }
+    catch (e) { if (e.name === "AbortError") return; }
   }
+  copyText(target, "App link copied to clipboard!");
 }
 
-function copyText(t, okMsg) {
-  navigator.clipboard.writeText(t).then(() => {
-    const el = document.getElementById('shareStatus');
-    if (el) { el.textContent = okMsg; setTimeout(() => el.textContent = '', 2000); }
-  }).catch(() => prompt('Copy this link:', t));
+function toggleSharePop(id) {
+  const el = document.getElementById('sp-' + id);
+  if (el) el.classList.toggle('open');
+}
+function shareLink(id, kind) {
+  const b = data.books.find(x => x.id === id);
+  if (!b) return;
+  const url = kind === 'amazon' ? safeUrl(b.amazon)
+            : kind === 'pothi'  ? (safeUrl(b.pothiBuy) || safeUrl(data.pothiCommonUrl) || POTHI_BASE)
+            : currentShareTarget();
+  if (!url) return;
+  const text = `"${b.title}" by ${b.author}`;
+  if (navigator.share) {
+    navigator.share({ title: b.title, text, url }).catch(e => {
+      if (e.name !== "AbortError") copyText(text + " " + url, "Link copied!");
+    });
+  } else { copyText(text + " " + url, "Link copied!"); }
 }
 
-const appUrl = location.href.split('?')[0];
-window.appUrl = appUrl;
-window.shareApp = shareApp;
-window.copyText = copyText;
-window.downloadQR = downloadQR;
-window.printQR = printQR;
-window.saveAppSettings = saveAppSettings;
-window.saveSocials = saveSocials;
-window.renderBooks = renderBooks;
-window.exportData = exportData;
-window.importData = importData;
+function buildQRUrl(target) { return `${QR_API}?text=${encodeURIComponent(target)}&size=480&margin=2`; }
+function currentQRTarget() { return safeUrl(data.publicUrl || "") || window.location.href; }
+function updateQR() {
+  const target = currentQRTarget();
+  const img = document.getElementById("qrImage");
+  const status = document.getElementById("qrStatus");
+  if (!img || !status) return;
+  img.src = buildQRUrl(target);
+  img.alt = "QR code for " + target;
+  if (window.location.protocol === "file:" && !safeUrl(data.publicUrl || "")) {
+    status.textContent = "⚠ Not published yet — set the public URL in the admin panel.";
+  } else { status.textContent = "QR opens: " + target; }
+}
+async function downloadQR() {
+  const img = document.getElementById("qrImage");
+  try {
+    const res = await fetch(img.src, { mode:"cors" });
+    const blob = await res.blob();
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "book-hub-qr.png"; a.click();
+    URL.revokeObjectURL(a.href);
+  } catch(e) { window.open(img.src, "_blank"); }
+}
+function printQR() { const d = document.getElementById('shareDetails'); if (d) d.open = true; setTimeout(() => window.print(), 80); }
 
-// LOGO
-(function loadLogo() {
-  const sources = ["logo.png","logo.jpeg","logo.jpg","logo.PNG","logo.JPEG"];
-  const img = document.getElementById('siteLogo');
-  let i = 0;
-  function tryNext() {
-    i++;
-    if (i >= sources.length) return;
-    img.src = sources[i];
+function loadPublicUrl() {
+  const g = id => document.getElementById(id);
+  if (g("setShowRatings")) g("setShowRatings").value = data.showRatings === false ? "hide" : "show";
+  if (g("setMediaFirst"))  g("setMediaFirst").value  = data.mediaFirst === "cover" ? "cover" : "video";
+  if (g("setShareOpen"))   g("setShareOpen").value   = data.shareOpen === true ? "open" : "closed";
+  if (g("shareDetails"))   g("shareDetails").open    = data.shareOpen === true;
+  const el = document.getElementById("publicUrl");
+  if (el) el.value = data.publicUrl || "";
+  const el2 = document.getElementById("pothiCommonUrl");
+  if (el2) el2.value = data.pothiCommonUrl || "";
+}
+
+async function saveAppSettings() {
+  if (!_requireAdmin()) { alert("Admin sign-in required."); return; }
+  const el = document.getElementById("publicUrl");
+  const el2 = document.getElementById("pothiCommonUrl");
+  
+  const raw = el.value.trim();
+  if (raw && !safeUrl(raw)) { alert("Please enter a valid URL for the Public URL."); return; }
+  const raw2 = el2.value.trim();
+  if (raw2 && !safeUrl(raw2)) { alert("Please enter a valid URL for the Pothi Store."); return; }
+
+  data.publicUrl = raw ? safeUrl(raw) : "";
+  data.pothiCommonUrl = raw2 ? safeUrl(raw2) : "";
+  data.showRatings = document.getElementById("setShowRatings").value !== "hide";
+  data.mediaFirst  = document.getElementById("setMediaFirst").value === "cover" ? "cover" : "video";
+  data.shareOpen   = document.getElementById("setShareOpen").value === "open";
+  document.getElementById("shareDetails").open = data.shareOpen;
+  
+  saveCache();
+  await pushSettingsToCloud();
+  updateQR();
+  setupShare();
+  renderBooks();
+  document.getElementById("adminStatus").textContent = "App settings saved.";
+}
+
+function renderMarketFields() {
+  document.getElementById("marketFields").innerHTML = MARKETPLACES.map(([name, code]) =>
+    `<div class="field"><label for="market-${code}">Amazon ${escapeHtml(name)}</label>
+      <input id="market-${code}" type="url" placeholder="https://www.amazon.${code}/..."></div>`
+  ).join("");
+}
+
+function renderAdminBooks() {
+  const root = document.getElementById("adminBookList");
+  if (!root) return;
+  if (!data.books.length) { root.innerHTML = '<p class="muted">No books yet.</p>'; return; }
+  root.innerHTML = data.books.map(b => {
+    const hasVideo = String(b.videoUrl || "").trim().length > 0;
+    const hasBack = String(b.backCover || "").trim().length > 0;
+    const isHidden = !!b.hidden;
+    const isArchived = !!b.archived;
+    const pothi = b.pothi || {};
+    const hasPothi = !!(b.pothiBuy || pothi.ebook || pothi.paper || pothi.hardcover);
+    return `
+    <div class="admin-book-row ${isHidden ? 'is-hidden' : ''}">
+      <div>
+        <strong>${escapeHtml(b.title)}</strong>
+        ${isArchived ? '<span class="badge-hidden" style="background:#65716c;">ARCHIVED</span>' : ''}
+        ${isHidden && !isArchived ? '<span class="badge-hidden">HIDDEN</span>' : ''}
+        ${hasVideo ? '<span style="font-size:11px; background:#e8f1eb; color:#176b50; padding:2px 6px; border-radius:4px; margin-left:6px; font-weight:bold;">Has Video</span>' : ''}
+        ${hasBack ? '<span style="font-size:11px; background:#e8f1eb; color:#176b50; padding:2px 6px; border-radius:4px; margin-left:6px; font-weight:bold;">Has Back Cover</span>' : ''}
+        ${hasPothi ? '<span style="font-size:11px; background:#fdf8f0; color:#7a5a2a; padding:2px 6px; border-radius:4px; margin-left:6px; font-weight:bold; border:1px solid #f0e1c8;">Pothi</span>' : ''}
+        <div class="muted">${escapeHtml(b.author || "")}</div>
+      </div>
+      <div class="row-actions">
+        ${!isArchived ? `<button type="button" class="${isHidden ? 'success' : 'warning'}" onclick="toggleHideBook('${escapeHtml(b.id)}')">${isHidden ? 'Show' : 'Hide'}</button>` : ''}
+        <button type="button" class="gold" onclick="openReviews('${escapeHtml(b.id)}')">Manage Reviews</button>
+        <button type="button" class="light" onclick="editBook('${escapeHtml(b.id)}')">Edit</button>
+        ${!isArchived
+          ? `<button type="button" class="warning" onclick="archiveBook('${escapeHtml(b.id)}')">Archive</button>`
+          : `<button type="button" class="success" onclick="unarchiveBook('${escapeHtml(b.id)}')">Restore</button>`}
+        <button type="button" class="danger" onclick="deleteBookPermanently('${escapeHtml(b.id)}')">Delete</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+async function toggleHideBook(id) {
+  if (!_requireAdmin()) return;
+  const b = data.books.find(x => x.id === id);
+  if (!b) return;
+  const next = { ...b, hidden: !b.hidden };
+  const ok = await pushBookToCloud(next);
+  if (!ok) {
+    document.getElementById("adminStatus").textContent = "Cloud write failed — book unchanged.";
+    return;
   }
-  img.onload = () => img.style.display = 'block';
-  img.onerror = tryNext;
-  img.src = sources[0];
-})();
+  const idx = data.books.findIndex(x => x.id === id);
+  if (idx >= 0) data.books[idx] = next;
+  saveCache();
+  renderAdminBooks();
+  renderBooks();
+  document.getElementById("adminStatus").textContent = next.hidden ? "Book hidden from customer view." : "Book is now visible.";
+}
 
-// Tap logo 9 times to open admin
-let _taps = 0, _tapTimer;
-document.getElementById('logoWrap').addEventListener('click', () => {
-  _taps++;
-  clearTimeout(_tapTimer);
-  _tapTimer = setTimeout(() => _taps = 0, ADMIN_TAP_WINDOW_MS);
-  if (_taps >= ADMIN_TAP_COUNT) { _taps = 0; openAdmin(); }
+function resetForm() {
+  document.getElementById("bookForm").reset();
+  document.getElementById("bookId").value = "";
+  document.getElementById("author").value = "Abdul Hameed Kunhi";
+  document.getElementById("isHidden").checked = false;
+  MARKETPLACES.forEach(([, code]) => {
+    const el = document.getElementById("market-" + code);
+    if (el) el.value = "";
+  });
+  ["pothiBuy", "pothiEbook", "pothiPaper", "pothiHardcover"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = "";
+  });
+  if (imageRefreshers.cover) imageRefreshers.cover();
+  if (imageRefreshers.backCover) imageRefreshers.backCover();
+}
+
+document.getElementById("bookForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  if (!_requireAdmin()) { alert("Admin sign-in required."); return; }
+  
+  // FORCE THE PHONE TO REGISTER THE TEXT BEFORE READING IT
+  document.activeElement.blur(); 
+  await new Promise(r => setTimeout(r, 300)); 
+
+  const id = document.getElementById("bookId").value || "book-" + Date.now();
+  const old = data.books.find(b => b.id === id);
+
+  const markets = {};
+  MARKETPLACES.forEach(([, code]) => {
+    const el = document.getElementById("market-" + code);
+    if (!el) return;
+    const value = safeUrl(el.value);
+    if (value) markets[code] = value;
+  });
+
+  const book = {
+    id,
+    title: document.getElementById("title").value.trim(),
+    author: document.getElementById("author").value.trim(),
+    description: document.getElementById("description").value.trim(),
+    cover: safeImageUrl(document.getElementById("cover").value),
+    backCover: safeImageUrl(document.getElementById("backCover").value),
+    videoUrl: document.getElementById("videoUrl").value.trim(),
+    amazon: safeUrl(document.getElementById("amazon").value),
+    pothiBuy: safeUrl(document.getElementById("pothiBuy").value),
+    markets,
+    pothi: {
+      ebook:     document.getElementById("pothiEbook").value.trim() || "",
+      paper:     document.getElementById("pothiPaper").value.trim() || "",
+      hardcover: document.getElementById("pothiHardcover").value.trim() || ""
+    },
+    hidden: document.getElementById("isHidden").checked,
+    archived: false
+  };
+  if (!book.title) return;
+
+  const prevBooks = old ? data.books.slice() : data.books.slice();
+  if (old) data.books[data.books.findIndex(b => b.id === id)] = book;
+  else data.books.push(book);
+  saveCache();
+  renderBooks(); renderAdminBooks();
+
+  document.getElementById("adminStatus").textContent = "Saving to cloud…";
+  const ok = await pushBookToCloud(book);
+  if (!ok) {
+    data.books = prevBooks;
+    saveCache();
+    renderBooks(); renderAdminBooks();
+    document.getElementById("adminStatus").textContent = "Cloud save failed — rolled back.";
+    return;
+  }
+  document.getElementById("adminStatus").textContent = "Book saved and synced.";
+  resetForm();
 });
 
-// Init
-setupImageField('cover', 'coverFile', 'coverPreview', 1000);
-setupImageField('backCover', 'backCoverFile', 'backCoverPreview', 1000);
+async function editBook(id) {
+  if (!_requireAdmin()) return;
+  const b = data.books.find(x => x.id === id);
+  if (!b) return;
+  document.getElementById("adminPanel").classList.remove("hidden");
+  renderMarketFields();
+  document.getElementById("bookId").value = b.id;
+  ["title","author","description","cover","backCover","videoUrl","amazon","pothiBuy"].forEach(k => {
+    const el = document.getElementById(k);
+    if (el) el.value = b[k] || "";
+  });
+  const pothi = b.pothi || {};
+  document.getElementById("pothiEbook").value     = pothi.ebook     || "";
+  document.getElementById("pothiPaper").value     = pothi.paper     || "";
+  document.getElementById("pothiHardcover").value = pothi.hardcover || "";
+  document.getElementById("isHidden").checked = !!b.hidden;
+  MARKETPLACES.forEach(([, code]) => {
+    const el = document.getElementById("market-" + code);
+    if (el) el.value = (b.markets || {})[code] || "";
+  });
+  if (imageRefreshers.cover) imageRefreshers.cover();
+  if (imageRefreshers.backCover) imageRefreshers.backCover();
+  document.getElementById("adminPanel").scrollIntoView({ behavior:"smooth" });
+  document.getElementById("adminStatus").textContent = `Editing "${b.title}".`;
+}
 
+async function archiveBook(id) {
+  if (!_requireAdmin()) return;
+  const b = data.books.find(x => x.id === id);
+  if (!b) return;
+  if (!confirm(`Archive "${b.title}"?\n\nIt will be hidden from customers, but all data is preserved. You can Restore it any time.`)) return;
+
+  const next = { ...b, archived: true, hidden: true, archivedAt: new Date().toISOString() };
+  const ok = await pushBookToCloud(next);
+  if (!ok) {
+    document.getElementById("adminStatus").textContent = "Archive failed — cloud unreachable.";
+    return;
+  }
+  const idx = data.books.findIndex(x => x.id === id);
+  if (idx >= 0) data.books[idx] = next;
+  saveCache();
+  renderAdminBooks(); renderBooks();
+  document.getElementById("adminStatus").textContent = "Book archived. Data preserved.";
+}
+
+async function unarchiveBook(id) {
+  if (!_requireAdmin()) return;
+  const b = data.books.find(x => x.id === id);
+  if (!b) return;
+
+  const next = { ...b, archived: false, hidden: false };
+  delete next.archivedAt;
+  const ok = await pushBookToCloud(next);
+  if (!ok) {
+    document.getElementById("adminStatus").textContent = "Restore failed — cloud unreachable.";
+    return;
+  }
+  const idx = data.books.findIndex(x => x.id === id);
+  if (idx >= 0) data.books[idx] = next;
+  saveCache();
+  renderAdminBooks(); renderBooks();
+  document.getElementById("adminStatus").textContent = "Book restored and now visible.";
+}
+
+async function deleteBookPermanently(id) {
+  if (!_requireAdmin()) return;
+  const b = data.books.find(x => x.id === id);
+  if (!b) return;
+
+  if (!confirm(`PERMANENTLY delete "${b.title}"?\n\nThis removes the book from the cloud and CANNOT be undone.\n\nTip: Use Archive if you only want to hide it.`)) return;
+  if (!confirm(`Are you absolutely sure?\n\n"${b.title}" will be gone forever.`)) return;
+
+  const ok = await deleteBookFromCloud(id);
+  if (!ok) {
+    document.getElementById("adminStatus").textContent = "Delete failed — record kept.";
+    return;
+  }
+  data.books = data.books.filter(x => x.id !== id);
+  saveCache();
+  renderAdminBooks(); renderBooks();
+  try { await deleteDoc(doc(db, COLLECTION_STATS, id)); } catch(e) {}
+  document.getElementById("adminStatus").textContent = "Book permanently deleted.";
+}
+
+async function deleteBook(id) {
+  if (!_requireAdmin()) return;
+  const b = data.books.find(x => x.id === id);
+  if (!b) return;
+  if (!b.archived) await archiveBook(id);
+  else await deleteBookPermanently(id);
+}
+
+async function saveSocials() {
+  if (!_requireAdmin()) { alert("Admin sign-in required."); return; }
+  data.socials = {};
+  ["WhatsApp","Facebook","Instagram","YouTube","Telegram"].forEach(name => {
+    const value = safeUrl(document.getElementById("social" + name).value);
+    if (value) data.socials[name] = value;
+  });
+  saveCache();
+  renderProfileLinks();
+  await pushSettingsToCloud();
+  document.getElementById("adminStatus").textContent = "Social links saved.";
+}
+
+function loadSocials() {
+  ["WhatsApp","Facebook","Instagram","YouTube","Telegram"].forEach(name => {
+    const el = document.getElementById("social" + name);
+    if (el) el.value = data.socials?.[name] || "";
+  });
+}
+function renderProfileLinks() {
+  document.getElementById("profileLinks").innerHTML =
+    Object.entries(data.socials || {}).map(([name, url]) =>
+      `<a class="btn light" target="_blank" rel="noopener" href="${escapeHtml(safeUrl(url))}">${escapeHtml(name)}</a>`).join("");
+}
+
+function exportData() {
+  if (!_requireAdmin()) return;
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type:"application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = "book-promotion-backup.json"; a.click();
+  URL.revokeObjectURL(url);
+  try { localStorage.setItem(LAST_BACKUP_KEY, String(Date.now())); } catch(e) {}
+  renderBackupAge();
+  document.getElementById("adminStatus").textContent = "Backup downloaded.";
+}
+
+async function importData(event) {
+  if (!_requireAdmin()) { alert("Admin sign-in required."); return; }
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async () => {
+    try {
+      const incoming = JSON.parse(reader.result);
+      if (!Array.isArray(incoming.books)) throw new Error("Invalid backup");
+      if (!confirm("Upload this backup to the CLOUD? All devices will see it.")) return;
+      data = incoming;
+      if (typeof data.publicUrl !== "string") data.publicUrl = "";
+      if (typeof data.pothiCommonUrl !== "string") data.pothiCommonUrl = "";
+      data.showRatings = data.showRatings !== false;
+      data.mediaFirst = data.mediaFirst === "cover" ? "cover" : "video";
+      data.shareOpen = data.shareOpen === true;
+      data.books.forEach(b => {
+        if (typeof b.hidden === "undefined") b.hidden = false;
+        if (typeof b.archived === "undefined") b.archived = false;
+        if (typeof b.backCover === "undefined") b.backCover = "";
+        if (!b.pothi || typeof b.pothi !== "object") b.pothi = { ebook:"", paper:"", hardcover:"" };
+      });
+      saveCache();
+      renderBooks(); renderProfileLinks(); loadSocials(); loadPublicUrl(); updateQR(); setupShare(); renderAdminBooks();
+      for (const b of data.books) {
+        try { await setDoc(doc(db, COLLECTION_BOOKS, b.id), b); } catch(e) {}
+      }
+      await pushSettingsToCloud();
+      document.getElementById("adminStatus").textContent = "Backup uploaded to cloud.";
+    } catch(e) { alert("The selected file is not a valid book backup."); }
+    finally { event.target.value = ""; }
+  };
+  reader.readAsText(file);
+}
+
+function renderBackupAge() {
+  const el = document.getElementById("backupAge");
+  if (!el) return;
+  try {
+    const ts = parseInt(localStorage.getItem(LAST_BACKUP_KEY) || "0", 10);
+    if (!ts) el.textContent = "Never — please export a backup to protect your catalogue.";
+    else {
+      const days = Math.floor((Date.now() - ts) / 86400000);
+      el.textContent = days === 0 ? "Last backup: today." : `Last backup: ${days} days ago.`;
+    }
+  } catch(e) { el.textContent = "Last backup: unknown."; }
+}
+
+(function initLogo() {
+  const img = document.getElementById("siteLogo");
+  if (!img) return;
+  const fallback = document.querySelector(".logo-wrap .logo-fallback");
+  let idx = 0;
+  let finished = false;
+
+  function tryNext() {
+    if (finished) return;
+    if (idx >= LOGO_SOURCES.length) {
+      finished = true;
+      img.style.display = "none";
+      return;
+    }
+    img.src = LOGO_SOURCES[idx];
+  }
+
+  img.addEventListener("load", () => {
+    if (img.naturalWidth > 0) {
+      finished = true;
+      img.style.display = "block";
+      if (fallback) fallback.style.display = "none";
+    }
+  });
+
+  img.addEventListener("error", () => { idx++; tryNext(); });
+  tryNext();
+})();
+
+(function initLogoGate() {
+  const wrap = document.getElementById("logoWrap");
+  if (!wrap) return;
+  let count = 0;
+  let firstTapAt = 0;
+  let resetTimer = null;
+
+  function resetGate() {
+    count = 0;
+    firstTapAt = 0;
+    wrap.classList.remove("tap-pulse", "ready-pulse");
+    if (resetTimer) { clearTimeout(resetTimer); resetTimer = null; }
+  }
+
+  function handleTap(e) {
+    if (e.type === "click" && typeof e.button === "number" && e.button !== 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const now = Date.now();
+    if (count === 0 || (now - firstTapAt) > ADMIN_TAP_WINDOW_MS) {
+      count = 0;
+      firstTapAt = now;
+    }
+    count++;
+    if (resetTimer) clearTimeout(resetTimer);
+    resetTimer = setTimeout(resetGate, ADMIN_TAP_WINDOW_MS);
+    wrap.classList.add("tap-pulse");
+    setTimeout(() => wrap.classList.remove("tap-pulse"), 100);
+    if (count === ADMIN_TAP_COUNT - 1) {
+      wrap.classList.add("ready-pulse");
+      setTimeout(() => wrap.classList.remove("ready-pulse"), 200);
+    }
+    if (count >= ADMIN_TAP_COUNT) {
+      resetGate();
+      openAdmin();
+    }
+  }
+
+  wrap.addEventListener("click", handleTap);
+  wrap.addEventListener("contextmenu", (e) => e.preventDefault());
+  wrap.style.webkitTouchCallout = "none";
+  wrap.style.webkitUserSelect = "none";
+  wrap.style.userSelect = "none";
+})();
+
+const ASIN_PATH_RE  = /\/(?:dp|gp\/product|gp\/aw\/d|exec\/obidos\/asin|product|ASIN)\/([A-Z0-9]{10})(?:[/?#]|$)/i;
+const ASIN_QUERY_RE = /[?&](?:asin|ASIN)=([A-Z0-9]{10})(?:&|$)/;
+
+function extractAmazonAsin(url) {
+  try {
+    const u = new URL(normalizeUrl(url));
+    const p = u.pathname.match(ASIN_PATH_RE); if (p) return p[1].toUpperCase();
+    const q = u.search.match(ASIN_QUERY_RE);  if (q) return q[1].toUpperCase();
+  } catch (e) {}
+  return "";
+}
+function amazonUrlFor(code, asin) { return `https://www.amazon.${code}/dp/${asin}`; }
+
+function autoFillAmazonLinks(source) {
+  if (!source) return;
+  const raw = source.value.trim();
+  const asin = extractAmazonAsin(raw);
+  if (!asin) return;
+  MARKETPLACES.forEach(([, code]) => {
+    const input = document.getElementById("market-" + code);
+    if (input && !input.value.trim()) input.value = amazonUrlFor(code, asin);
+  });
+  const def = document.getElementById("amazon");
+  if (def && !def.value.trim()) def.value = raw;
+}
+let amazonAutoTimer;
+function scheduleAmazonAutoFill(source) {
+  clearTimeout(amazonAutoTimer);
+  amazonAutoTimer = setTimeout(() => autoFillAmazonLinks(source), 450);
+}
+
+window.openAdmin           = openAdmin;
+window.signOutAdmin        = signOutAdmin;
+window.closeAdmin          = closeAdmin;
+window.openReviews         = openReviews;
+window.closeReviewModal    = closeReviewModal;
+window.submitRating        = submitRating;
+window.postComment         = postComment;
+window.shareApp            = shareApp;
+window.toggleSharePop      = toggleSharePop;
+window.shareLink           = shareLink;
+window.copyText            = copyText;
+window.scrollBooks         = scrollBooks;
+window.updateScrollButtons = updateScrollButtons;
+window.renderBooks         = renderBooks;
+window.downloadQR          = downloadQR;
+window.printQR             = printQR;
+window.resetForm           = resetForm;
+window.clearImage          = clearImage;
+window.searchPlatform      = searchPlatform;
+window.openPothi           = openPothi;
+window.playManualVideo     = playManualVideo;
+window.reopenVideo         = reopenVideo;
+window.revertToCover       = revertToCover;
+window.toggleCover         = toggleCover;
+window.toggleDesc          = toggleDesc;
+window.coverError          = coverError;
+
+window.saveAppSettings       = _guarded(saveAppSettings);
+window.toggleHideBook        = _guarded(toggleHideBook);
+window.editBook              = _guarded(editBook);
+window.archiveBook           = _guarded(archiveBook);
+window.unarchiveBook         = _guarded(unarchiveBook);
+window.deleteBookPermanently = _guarded(deleteBookPermanently);
+window.deleteBook            = _guarded(deleteBook);
+window.saveSocials           = _guarded(saveSocials);
+window.exportData            = _guarded(exportData);
+window.importData            = _guarded(importData);
+window.deleteComment         = _guarded(deleteComment);
+
+const imageRefreshers = {};
+imageRefreshers.cover = setupImageField("cover", "coverFile", "coverPreview", 900);
+imageRefreshers.backCover = setupImageField("backCover", "backCoverFile", "backCoverPreview", 900);
+
+const amazonDefaultInput = document.getElementById("amazon");
+if (amazonDefaultInput) {
+  amazonDefaultInput.addEventListener("input", () => scheduleAmazonAutoFill(amazonDefaultInput));
+  amazonDefaultInput.addEventListener("change", () => autoFillAmazonLinks(amazonDefaultInput));
+}
+const marketFieldsBox = document.getElementById("marketFields");
+if (marketFieldsBox) {
+  marketFieldsBox.addEventListener("input", e => {
+    if (e.target.matches('input[id^="market-"]')) scheduleAmazonAutoFill(e.target);
+  });
+  marketFieldsBox.addEventListener("change", e => {
+    if (e.target.matches('input[id^="market-"]')) autoFillAmazonLinks(e.target);
+  });
+}
+
+setupShare();
+renderBooks();
 renderProfileLinks();
 loadPublicUrl();
-setupShare();
 updateQR();
+renderMarketFields();
+loadSocials();
+renderAdminBooks();
 
 startLiveSync();
 startStatsSync();
-
-setTimeout(() => { renderBooks(); }, 1200);
-
 </script>
+
 </body>
 </html>
