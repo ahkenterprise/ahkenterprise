@@ -4,116 +4,34 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0c3a30">
-<meta name="format-detection" content="telephone=no">
-<meta name="apple-mobile-web-app-capable" content="yes">
 <title>Abdul Hameed Kunhi | Welcome</title>
-<meta name="description" content="Welcome to the official book collection of Abdul Hameed Kunhi. Discover, Learn, Grow.">
 <style>
-:root {
-  --bg: #f5f3ee; 
-  --accent: #103d32; 
-  --gold: #e5b65b; 
-  --ink: #202d29; 
-  --muted: #65716c;
-}
+:root { --bg: #f5f3ee; --accent: #103d32; --gold: #e5b65b; --ink: #202d29; --muted: #65716c; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { width:100%; overflow-x:hidden; -webkit-text-size-adjust:100% }
-body {
-  font-family: Arial, sans-serif; 
-  background-color: var(--bg); 
-  color: var(--ink);
-  display: flex; flex-direction: column; justify-content: flex-start; align-items: center;
-  min-height: 100vh; overflow-x: hidden; position: relative;
-  width:100%; max-width:100vw;
-  padding: 10px 0 calc(14px + env(safe-area-inset-bottom,0px));
-}
-
+body { font-family: Arial, sans-serif; background-color: var(--bg); color: var(--ink); display: flex; flex-direction: column; justify-content: flex-start; align-items: center; min-height: 100vh; overflow-x: hidden; position: relative; width:100%; max-width:100vw; padding: 10px 0 calc(14px + env(safe-area-inset-bottom,0px)); }
 body::before, body::after { content:""; position:absolute; border-radius:50%; z-index:0; pointer-events:none; }
 body::before { width:60vw; height:60vw; background:rgba(16,61,50,.04); top:-20vw; right:-20vw }
 body::after  { width:40vw; height:40vw; background:rgba(229,182,91,.08); bottom:-15vw; left:-15vw }
-
-.container { 
-  position:relative; z-index:1; text-align:center; 
-  padding: 10px 12px; max-width:600px; width:100%; margin:0 auto; 
-  animation: fadeIn 1s ease-out; 
-  display: flex; flex-direction: column; align-items: center;
-}
+.container { position:relative; z-index:1; text-align:center; padding: 10px 12px; max-width:600px; width:100%; margin:0 auto; animation: fadeIn 1s ease-out; display: flex; flex-direction: column; align-items: center; }
 @keyframes fadeIn { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
-
-.logo-wrapper {
-  width: min(38vw, 15vh, 150px) !important;
-  height: min(38vw, 15vh, 150px) !important;
-  margin: 0 auto 10px !important;
-  border-radius: 50%;
-  background: linear-gradient(145deg,#0f4a3b,#06251e);
-  border: 3px solid var(--gold);
-  overflow: hidden; display: flex; justify-content: center; align-items: center;
-  box-shadow: 0 0 0 5px rgba(229,182,91,.18),0 10px 30px rgba(0,0,0,.15),0 0 30px rgba(229,182,91,.25);
-  cursor: default; -webkit-tap-highlight-color: transparent; user-select: none;
-  flex-shrink: 0;
-}
+.logo-wrapper { width: min(38vw, 15vh, 150px) !important; height: min(38vw, 15vh, 150px) !important; margin: 0 auto 10px !important; border-radius: 50%; background: linear-gradient(145deg,#0f4a3b,#06251e); border: 3px solid var(--gold); overflow: hidden; display: flex; justify-content: center; align-items: center; box-shadow: 0 0 0 5px rgba(229,182,91,.18),0 10px 30px rgba(0,0,0,.15),0 0 30px rgba(229,182,91,.25); cursor: default; -webkit-tap-highlight-color: transparent; user-select: none; flex-shrink: 0; }
 .logo-wrapper img { width:100%; height:100%; object-fit:cover; display:none }
-.logo-fallback-text {
-  font-family: Georgia, serif;
-  font-size: min(8vw, 36px) !important;
-  color: var(--gold); font-weight: bold; letter-spacing: 2px;
-  text-shadow: 0 2px 12px rgba(229,182,91,.5);
-}
-
-h1 { font-family: Georgia, serif; font-size: clamp(22px, 5vw, 32px); color: var(--accent); margin-bottom: 8px; line-height: 1.2; }
-.tagline {
-  font-family: Georgia, serif; font-style: italic; font-weight: normal;
-  font-size: clamp(11px, 2.5vw, 13px); letter-spacing: 4px; text-transform: uppercase;
-  color: var(--gold); margin-bottom: 10px; text-shadow: 0 1px 10px rgba(229,182,91,.2);
-}
-.description { 
-  font-family: Georgia, serif; 
-  font-size: clamp(12px, 3vw, 14px); 
-  color: var(--muted); 
-  line-height: 1.4; 
-  margin-bottom: 12px; 
-  padding: 0 10px; 
-  max-width: 90%;
-}
+.logo-fallback-text { font-family: Georgia, serif; font-size: min(8vw, 36px) !important; color: var(--gold); font-weight: bold; letter-spacing: 2px; text-shadow: 0 2px 12px rgba(229,182,91,.5); }
+.tagline { font-family: Georgia, serif; font-style: italic; font-weight: normal; font-size: clamp(11px, 2.5vw, 13px); letter-spacing: 4px; text-transform: uppercase; color: var(--gold); margin-bottom: 10px; text-shadow: 0 1px 10px rgba(229,182,91,.2); }
+.description { font-family: Georgia, serif; font-size: clamp(12px, 3vw, 14px); color: var(--muted); line-height: 1.4; margin-bottom: 12px; padding: 0 10px; max-width: 90%; }
 
 /* 3D GALLERY */
 .galw { display:none; width:100%; overflow:hidden; margin: 0 auto; position:relative; justify-content: center; }
 .galw.on { display:flex }
-.gal { 
-  width:100%; position:relative; display:flex; justify-content:center; align-items:center; 
-  -webkit-perspective: 1200px; perspective: 1200px;
-}
-.ring {
-  position:relative; -webkit-transform-style:preserve-3d; transform-style:preserve-3d;
-}
-.card {
-  position:absolute; top:0; left:0; right:0; bottom:0;
-  border-radius:10px; overflow:hidden;
-  border:2px solid var(--gold); background:#fff;
-  box-shadow:0 10px 25px rgba(0,0,0,0.5),0 0 15px rgba(229,182,91,.2);
-  cursor:zoom-in;
-  -webkit-backface-visibility:hidden; backface-visibility:hidden;
-}
+.gal { width:100%; position:relative; display:flex; justify-content:center; align-items:center; -webkit-perspective: 1200px; perspective: 1200px; }
+.ring { position:relative; -webkit-transform-style:preserve-3d; transform-style:preserve-3d; }
+.card { position:absolute; top:0; left:0; right:0; bottom:0; border-radius:10px; overflow:hidden; border:2px solid var(--gold); background:#fff; box-shadow:0 10px 25px rgba(0,0,0,0.5),0 0 15px rgba(229,182,91,.2); cursor:zoom-in; -webkit-backface-visibility:hidden; backface-visibility:hidden; }
 .card img { width:100%; height:100%; object-fit:cover; display:block; pointer-events:none }
 .cur { display:none; margin: 8px 0 16px; font-weight:bold; letter-spacing:2px; color:var(--accent); font-size:14px; text-align:center; }
 .cur b { color:var(--gold); font-size:18px }
-
-.enter-btn {
-  display: inline-flex; align-items: center; justify-content: center;
-  background: linear-gradient(135deg,#f4d58a 0%,#e5b65b 45%,#b98a2e 100%);
-  color: #0b2f26; text-decoration: none;
-  font-size: 16px; font-weight: bold; letter-spacing: 1px;
-  padding: 12px 32px; border-radius: 50px;
-  border: 1px solid #f7e2a8;
-  box-shadow: 0 8px 20px rgba(229,182,91,.35),inset 0 1px 0 rgba(255,255,255,.5);
-  transition: all .3s ease;
-  margin-bottom: 10px;
-}
-.enter-btn:hover, .enter-btn:active {
-  background: linear-gradient(135deg,#f9e2a3,#efc872 50%,#c99a3a);
-  transform: translateY(-3px);
-}
-.enter-btn svg { margin-left:8px; width:18px; height:18px; }
+.enter-btn { display: inline-flex; align-items: center; justify-content: center; background: linear-gradient(135deg,#f4d58a 0%,#e5b65b 45%,#b98a2e 100%); color: #0b2f26; text-decoration: none; font-size: 16px; font-weight: bold; letter-spacing: 1px; padding: 12px 32px; border-radius: 50px; border: 1px solid #f7e2a8; box-shadow: 0 8px 20px rgba(229,182,91,.35),inset 0 1px 0 rgba(255,255,255,.5); transition: all .3s ease; margin-bottom: 10px; }
+.enter-btn:hover, .enter-btn:active { background: linear-gradient(135deg,#f9e2a3,#efc872 50%,#c99a3a); transform: translateY(-3px); }
 
 .lb { position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(10,25,20,.92); display:none; align-items:center; justify-content:center; flex-direction:column; z-index:50; padding:20px }
 .lb.on { display:flex }
@@ -139,14 +57,12 @@ h1 { font-family: Georgia, serif; font-size: clamp(22px, 5vw, 32px); color: var(
 .row input[type=range] { flex:1 }
 .row select { padding:6px; border-radius:4px; border:1px solid #ccc; }
 .msg { font-size:12px; color:var(--muted); margin:6px 0; line-height:1.4; }
-
 .avail { margin-top:16px; text-align:center }
 .orn { display:flex; align-items:center; justify-content:center; gap:10px; color:var(--gold); font-size:10px; margin-bottom:8px }
 .orn span { height:1px; width:50px; background:linear-gradient(90deg,transparent,var(--gold),transparent) }
 .avl { font-family:Georgia,serif; font-style:italic; color:var(--muted); font-size:13px; letter-spacing:1px; margin-bottom:8px }
 .pills { display:flex; justify-content:center; gap:8px; flex-wrap:wrap }
 .pills span { font-family:Georgia,serif; font-size:13px; font-weight:bold; color:var(--accent); padding:6px 16px; border:1px solid rgba(16,61,50,.2); border-radius:30px; background:rgba(16,61,50,.05); }
-
 footer { position: relative; bottom: auto; margin-top: 10px; padding: 0 10px; width: 100%; text-align: center; font-size: 11px; color: var(--muted); letter-spacing: 1px; z-index: 1; }
 </style>
 </head>
@@ -159,22 +75,16 @@ footer { position: relative; bottom: auto; margin-top: 10px; padding: 0 10px; wi
   </div>
   
   <div class="tagline">Discover. Learn. Grow.</div>
-  
-  <p class="description">
-    Welcome to the official book collection. Step inside to explore practical ideas, develop new skills, and find your next great read.
-  </p>
+  <p class="description">Welcome to the official book collection. Step inside to explore practical ideas, develop new skills, and find your next great read.</p>
 
-  <!-- 3D GALLERY -->
   <div class="galw" id="galw">
-    <div class="gal" id="gal">
-      <div class="ring" id="ring"></div>
-    </div>
+    <div class="gal" id="gal"><div class="ring" id="ring"></div></div>
   </div>
   <div class="cur" id="cur"></div>
 
   <a href="ahkbw.html" class="enter-btn">
     Enter Book World
-    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="margin-left:8px; width:18px; height:18px;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
   </a>
 
   <div class="avail">
@@ -183,7 +93,6 @@ footer { position: relative; bottom: auto; margin-top: 10px; padding: 0 10px; wi
     <div class="pills"><span>Amazon</span><span>Pothi Publishing</span></div>
   </div>
 </div>
-
 <footer>&copy; 2026 Abdul Hameed Kunhi. All rights reserved.</footer>
 
 <!-- LIGHTBOX -->
@@ -211,7 +120,7 @@ footer { position: relative; bottom: auto; margin-top: 10px; padding: 0 10px; wi
   <div class="box">
     <h2>Admin &middot; Gallery</h2>
     <div class="msg" id="mode"></div>
-    <h3>Add images (saves to all devices)</h3>
+    <h3>Add images (auto-compress to URL)</h3>
     <input type="file" id="fi" accept="image/*" multiple style="margin-bottom:5px; font-size:14px;">
     <div class="msg" id="um"></div>
     
@@ -252,7 +161,12 @@ document.addEventListener("DOMContentLoaded", function() {
 
 <script>
 (function(){
-// FIREBASE CONFIG
+// ==========================================
+// 🔴 PASTE YOUR IMGBB API KEY HERE 🔴
+// ==========================================
+var IMGBB_API_KEY = "YOUR_API_KEY_HERE"; // <--- PASTE KEY HERE
+// ==========================================
+
 var FIREBASE_CONFIG = {
   apiKey: "AIzaSyCUAzDUa6uB2GoFSt71wn1_bJ1YG_q4SQ8",
   authDomain: "ahk-book-world.firebaseapp.com",
@@ -267,7 +181,6 @@ var COL_SETTINGS  = "settings";
 var DOC_GALLERY   = "gallery";        
 var DOC_ROTATION  = "rotation";       
 
-// Credentials
 var UH="4115bfc166fab4df9096e40bfa9c5cdcc3ab903dcb3a28bd4ebd04c69bb1a13d",
     PH="fe68a21fc76bba7b3a3d8e454eca8cd258de68fd08dddf035f23ddbdce6fc049";
 
@@ -440,13 +353,50 @@ function saveRotationToCloud(){
   return db.collection(COL_SETTINGS).doc(DOC_ROTATION).set(cfg, {merge:true}).then(function(){ return true; }).catch(function(e){ return false; });
 }
 
-function compress(file){
-  return new Promise(function(res,rej){
-    var im=new Image(), u=(window.URL||window.webkitURL).createObjectURL(file);
-    im.onload=function(){ var m=800, r=Math.min(1,m/Math.max(im.width,im.height)), c=document.createElement('canvas'); c.width=Math.round(im.width*r); c.height=Math.round(im.height*r); c.getContext('2d').drawImage(im,0,0,c.width,c.height); var q=.8, d=c.toDataURL('image/jpeg',q); while(d.length>150000 && q>.3){ q-=.1; d=c.toDataURL('image/jpeg',q); } URL.revokeObjectURL(u); res(d); };
-    im.onerror=function(){URL.revokeObjectURL(u);rej()}; im.src=u;
+// ==========================================
+// AUTO-COMPRESS & UPLOAD TO IMGBB
+// ==========================================
+async function uploadToImgBB(file) {
+  if(IMGBB_API_KEY === "YOUR_API_KEY_HERE" || !IMGBB_API_KEY) {
+    throw new Error("Please add your ImgBB API Key to the code.");
+  }
+
+  // 1. Compress Image
+  const compressedBase64 = await new Promise((resolve, reject) => {
+    const im = new Image();
+    const u = (window.URL || window.webkitURL).createObjectURL(file);
+    im.onload = function() {
+      const maxDim = 600; // Resize to max 600px (very fast loading)
+      const r = Math.min(1, maxDim / Math.max(im.width, im.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(im.width * r);
+      c.height = Math.round(im.height * r);
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(u);
+      resolve(c.toDataURL('image/jpeg', 0.8));
+    };
+    im.onerror = function() { URL.revokeObjectURL(u); reject(new Error("Image error")); };
+    im.src = u;
   });
+
+  // 2. Upload to ImgBB
+  const base64Data = compressedBase64.split(',')[1];
+  const formData = new FormData();
+  formData.append('image', base64Data);
+
+  const response = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, {
+    method: 'POST',
+    body: formData
+  });
+
+  const json = await response.json();
+  if (json.success) {
+    return json.data.url; // Returns the direct URL (e.g. https://i.ibb.co/...)
+  } else {
+    throw new Error("ImgBB Upload Failed: " + (json.error?.message || "Unknown"));
+  }
 }
+// ==========================================
 
 function render(){
   var ring=$('ring'), g=$('gal'); ring.innerHTML='';
@@ -454,10 +404,8 @@ function render(){
 
   var n=imgs.length; 
   
-  // Auto-size to perfectly fit mobile screen without scrolling
   var vw = window.innerWidth;
   var vh = window.innerHeight;
-  // Limit by screen width and screen height
   var w = Math.min(cfg.size, vw * 0.40, (vh * 0.35) / 1.33); 
   if(w < 100) w = 100;
   
@@ -472,7 +420,7 @@ function render(){
   imgs.forEach(function(o,i){
     var c=document.createElement('div'); c.className='card';
     var t='rotateY('+(i*step)+'deg) translateZ('+rad+'px)'; c.style.webkitTransform=t; c.style.transform=t;
-    var im=document.createElement('img'); im.src=o.src; im.alt='Book'; c.appendChild(im);
+    var im=document.createElement('img'); im.src=o.src; im.alt='Book'; im.loading = "lazy"; c.appendChild(im);
     c.onclick=function(){
       $('lbi').src=o.src; $('lbn').textContent=(i+1)+'/'+n;
       var targetLink = o.link;
@@ -520,26 +468,34 @@ function thumbs(){
   });
 }
 
-$('fi').onchange=function(e){
+$('fi').onchange=async function(e){
   var fs=Array.prototype.slice.call(e.target.files); 
-  $('um').textContent='Compressing...'; 
-  var ok=0;
+  if(!fs.length) return;
   
-  if(!db) { $('um').textContent = '⚠ Error: Firebase not loaded. Please sign in.'; return; }
+  if(IMGBB_API_KEY === "YOUR_API_KEY_HERE") {
+    alert("ERROR: You must add your ImgBB API Key to the code first.");
+    return;
+  }
 
-  fs.reduce(function(p,f){ 
-    return p.then(function(){ 
-      return compress(f).then(function(d){ 
-        imgs.push({src:d, link:''}); 
-        ok++; 
-      }).catch(function(){}); 
-    }); 
-  },Promise.resolve()).then(function(){
-    persistLocal(); render(); thumbs(); 
-    $('um').textContent=ok+' images added. Syncing to cloud...'; 
-    saveGalleryToCloud(); 
-    $('fi').value='';
-  });
+  $('um').textContent = '⏳ Uploading ' + fs.length + ' image(s) to server... Please wait.';
+  $('fi').value = ''; // clear input
+  
+  var ok = 0;
+  for(var i=0; i<fs.length; i++){
+    try {
+      var url = await uploadToImgBB(fs[i]);
+      imgs.push({src: url, link: ''});
+      ok++;
+      $('um').textContent = `⏳ Uploaded ${ok} of ${fs.length}...`;
+    } catch(err) {
+      console.error(err);
+      alert("Upload failed for image " + (i+1) + ": " + err.message);
+    }
+  }
+
+  persistLocal(); render(); thumbs(); 
+  $('um').textContent = ok + ' image(s) uploaded and converted to URLs! Saving to database...'; 
+  saveGalleryToCloud(); 
 };
 
 $('dl').onclick=function(){ var payload={ images: imgs.map(function(o){return{src:o.src,link:o.link||''}}), cfg: cfg, savedAt: Date.now() }; var b=new Blob([JSON.stringify(payload)],{type:'application/json'}),a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='gallery.json'; document.body.appendChild(a); a.click(); document.body.removeChild(a); };
