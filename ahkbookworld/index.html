@@ -181,6 +181,34 @@ footer {
   .description { font-size: 15px; margin-bottom: 30px; }
   .enter-btn { width: 100%; padding: 16px 20px; }
 }
+
+html{width:100%;overflow-x:hidden}body{width:100%;max-width:100vw;overflow-x:hidden;overflow-y:auto;padding:20px 0 60px;justify-content:center}.container{margin:0 auto;width:100%;max-width:600px}
+.logo-wrapper{cursor:default;-webkit-tap-highlight-color:transparent;user-select:none}
+.gal{display:none;width:100%;overflow:hidden;margin:0 auto 34px;height:250px;perspective:900px;position:relative}
+.gal.on{display:block}
+.ring{position:absolute;left:50%;top:20px;width:150px;height:200px;margin-left:-75px;transform-style:preserve-3d}
+.card{position:absolute;inset:0;border-radius:12px;overflow:hidden;border:2px solid var(--gold);background:#fff;box-shadow:0 8px 20px rgba(0,0,0,.25);cursor:zoom-in;backface-visibility:hidden}
+.card img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.lb{position:fixed;inset:0;background:rgba(10,25,20,.88);display:none;align-items:center;justify-content:center;flex-direction:column;z-index:50;padding:20px}
+.lb.on{display:flex}
+.lb img{max-width:92vw;max-height:72vh;border-radius:12px;border:3px solid var(--gold);cursor:pointer;animation:zoom .35s ease-out}
+@keyframes zoom{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+.lb a{margin-top:16px;background:var(--gold);color:var(--accent);font-weight:bold;padding:12px 28px;border-radius:40px;text-decoration:none}
+.x{position:absolute;top:14px;right:18px;color:#fff;font-size:34px;cursor:pointer;background:none;border:0}
+.md{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:60;padding:14px}
+.md.on{display:flex}
+.box{background:#fff;border-radius:14px;padding:20px;width:100%;max-width:520px;max-height:92vh;overflow:auto;text-align:left;position:relative}
+.box h2{font-family:Georgia,serif;color:var(--accent);margin-bottom:12px;font-size:22px}
+.box h3{margin:16px 0 8px;color:var(--accent);font-size:16px}
+.box input[type=text],.box input[type=password]{width:100%;padding:11px;margin-bottom:10px;border:1px solid #ccc;border-radius:8px;font-size:16px}
+.b{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:10px 16px;font-weight:bold;cursor:pointer;margin:2px 4px 2px 0}
+.b.g{background:var(--gold);color:var(--accent)}.b.r{background:#b3261e}
+.th{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
+.th div{border:1px solid #ddd;border-radius:8px;padding:4px;font-size:12px;text-align:center}
+.th img{width:100%;height:80px;object-fit:cover;border-radius:6px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0;font-size:14px}
+.row input[type=range]{flex:1}.row select{padding:6px}
+.msg{font-size:13px;color:var(--muted);margin:6px 0}
 </style>
 </head>
 <body>
@@ -200,6 +228,9 @@ footer {
     Welcome to the official book collection. Step inside to explore practical ideas, develop new skills, and find your next great read.
   </p>
 
+  <!-- ROTATING GALLERY -->
+  <div class="gal" id="gal"><div class="ring" id="ring"></div></div>
+
   <!-- LINK TO YOUR APP -->
   <a href="ahkbw.html" class="enter-btn">
     Enter Book World
@@ -208,6 +239,21 @@ footer {
 
 </div>
 
+
+<div class="lb" id="lb"><button class="x" id="lbx">&times;</button><img id="lbi" alt=""><a href="ahkbw.html">Open Book World &rarr;</a></div>
+<div class="md" id="login"><div class="box"><h2>Super Admin</h2><input type="text" id="u" placeholder="User name" autocomplete="off"><input type="password" id="p" placeholder="Password"><div class="msg" id="lm"></div><button class="b" id="lgo">Login</button><button class="b g" id="lcancel">Cancel</button></div></div>
+<div class="md" id="adm"><div class="box"><h2>Super Admin &middot; Gallery</h2>
+<div class="msg" id="mode"></div>
+<h3>Add images (auto-compressed)</h3><input type="file" id="fi" accept="image/*" multiple><div class="msg" id="um"></div>
+<h3>Gallery</h3><div class="th" id="th"></div>
+<h3>Rotation</h3>
+<div class="row"><label>Auto rotate</label><input type="checkbox" id="rAuto"></div>
+<div class="row"><label>Speed (sec / turn)</label><input type="range" id="rSpd" min="5" max="120" step="1"><span id="rSv"></span></div>
+<div class="row"><label>Direction</label><select id="rDir"><option value="1">Clockwise</option><option value="-1">Anti-clockwise</option></select></div>
+<div class="row"><label>Card size</label><input type="range" id="rSz" min="100" max="220" step="10"></div>
+<div class="row"><label>Pause on touch/hover</label><input type="checkbox" id="rPause"></div>
+<button class="b g" id="rSave">Save rotation</button><button class="b" id="lo">Logout</button><button class="b r" id="close">Close</button>
+</div></div>
 <footer>
   &copy; 2024 Abdul Hameed Kunhi. All rights reserved.
 </footer>
@@ -248,5 +294,75 @@ footer {
   });
 </script>
 
+
+<script>
+(function(){
+// ===== OPTIONAL: paste your Firebase web config to share the gallery with ALL visitors =====
+var FIREBASE_CONFIG = null; // e.g. {apiKey:"...",authDomain:"...",projectId:"...",appId:"..."}
+// ===========================================================================================
+var UH="4115bfc166fab4df9096e40bfa9c5cdcc3ab903dcb3a28bd4ebd04c69bb1a13d",PH="fe68a21fc76bba7b3a3d8e454eca8cd258de68fd08dddf035f23ddbdce6fc049";
+var $=function(i){return document.getElementById(i)};
+var imgs=[],cfg={auto:true,spd:30,dir:1,size:150,pause:true},db=null,ang=0,paused=false,lbOpen=false;
+function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return null}}
+// ---------- storage ----------
+function load(cb){
+  if(!FIREBASE_CONFIG){imgs=ls('ahk_imgs')||[];cfg=Object.assign(cfg,ls('ahk_cfg')||{});return cb()}
+  var urls=["https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js","https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"],n=0;
+  urls.forEach(function(u){var s=document.createElement('script');s.src=u;s.onload=function(){if(++n<2)return;
+    try{firebase.initializeApp(FIREBASE_CONFIG);db=firebase.firestore()}catch(e){}
+    if(!db){imgs=ls('ahk_imgs')||[];return cb()}
+    Promise.all([db.collection('ahk_gallery').orderBy('t').get(),db.collection('ahk_settings').doc('rotation').get()]).then(function(r){
+      imgs=r[0].docs.map(function(d){return{id:d.id,src:d.data().src}});if(r[1].exists)cfg=Object.assign(cfg,r[1].data());cb()}).catch(function(){cb()})};
+    s.onerror=function(){imgs=ls('ahk_imgs')||[];cb()};document.head.appendChild(s)});
+}
+function saveCfg(){ls('ahk_cfg',cfg);if(db)db.collection('ahk_settings').doc('rotation').set(cfg).catch(function(){$('um').textContent='Cloud save failed (check Firestore rules).'})}
+// ---------- compress -> data URL ----------
+function compress(file){return new Promise(function(res,rej){var im=new Image(),u=URL.createObjectURL(file);
+  im.onload=function(){var m=900,r=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);var q=.8,d=c.toDataURL('image/jpeg',q);
+    while(d.length>150000&&q>.3){q-=.1;d=c.toDataURL('image/jpeg',q)}res(d)};
+  im.onerror=function(){rej()};im.src=u})}
+// ---------- gallery display ----------
+function render(){
+  var ring=$('ring'),g=$('gal');ring.innerHTML='';g.classList.toggle('on',imgs.length>0);if(!imgs.length)return;
+  var n=imgs.length,w=Math.min(cfg.size,Math.round(window.innerWidth*0.36)),h=Math.round(w*1.33),slots=Math.max(n,5),step=360/slots,rad=Math.round((w/2+10)/Math.tan(Math.PI/slots));
+  g.style.height=(h+50)+'px';ring.style.width=w+'px';ring.style.height=h+'px';ring.style.marginLeft=(-w/2)+'px';ring.dataset.rad=rad;ring.dataset.step=step;
+  imgs.forEach(function(o,i){var c=document.createElement('div');c.className='card';c.style.transform='rotateY('+(i*step)+'deg) translateZ('+rad+'px)';
+    var im=document.createElement('img');im.src=o.src;im.alt='Book';c.appendChild(im);c.onclick=function(){$('lbi').src=o.src;$('lb').classList.add('on');lbOpen=true};ring.appendChild(c)});
+}
+var last=0;function tick(t){var dt=(t-last)/1000;last=t;
+  if(cfg.auto&&!paused&&!lbOpen&&imgs.length>1)ang=(ang+cfg.dir*360/cfg.spd*dt)%360;
+  var r=$('ring');r.style.transform='translateZ(-'+(r.dataset.rad||0)+'px) rotateY('+(-ang)+'deg)';requestAnimationFrame(tick)}
+// ---------- lightbox ----------
+function closeLb(){$('lb').classList.remove('on');lbOpen=false}
+$('lbx').onclick=closeLb;$('lb').onclick=function(e){if(e.target===$('lb'))closeLb()};
+$('lbi').onclick=function(){location.href='ahkbw.html'};
+var gl=$('gal');['mouseenter','touchstart'].forEach(function(e){gl.addEventListener(e,function(){if(cfg.pause)paused=true},{passive:true})});
+['mouseleave','touchend'].forEach(function(e){gl.addEventListener(e,function(){paused=false},{passive:true})});
+// ---------- hidden login: 5 clicks on logo ----------
+var clicks=0,tm;$('logoFallback').parentNode.addEventListener('click',function(){clicks++;clearTimeout(tm);tm=setTimeout(function(){clicks=0},2000);
+  if(clicks>=5){clicks=0;sessionStorage.getItem('ahk_sa')?openAdm():($('login').classList.add('on'),$('u').focus())}});
+function sha(t){if(!window.crypto||!crypto.subtle)return Promise.resolve(t);return crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')})}
+$('lgo').onclick=function(){Promise.all([sha($('u').value.trim()),sha($('p').value)]).then(function(h){
+  if(h[0]===UH&&h[1]===PH){sessionStorage.setItem('ahk_sa','1');$('login').classList.remove('on');$('u').value=$('p').value='';$('lm').textContent='';openAdm()}else $('lm').textContent='Wrong user name or password.'})};
+$('lcancel').onclick=function(){$('login').classList.remove('on')};
+// ---------- admin ----------
+function openAdm(){$('mode').textContent=db?'Cloud mode: changes are visible to all visitors.':'Local mode: images are saved in this browser only. Add Firebase config in the script to share with all visitors.';
+  $('rAuto').checked=cfg.auto;$('rSpd').value=cfg.spd;$('rSv').textContent=cfg.spd+'s';$('rDir').value=cfg.dir;$('rSz').value=cfg.size;$('rPause').checked=cfg.pause;thumbs();$('adm').classList.add('on')}
+function thumbs(){var t=$('th');t.innerHTML='';imgs.forEach(function(o,i){var d=document.createElement('div');d.innerHTML='<img src="'+o.src+'" alt=""><button class="b">Copy URL</button><button class="b r">Delete</button>';
+  var bs=d.querySelectorAll('button');bs[0].onclick=function(){(navigator.clipboard?navigator.clipboard.writeText(o.src):Promise.reject()).then(function(){$('um').textContent='Image URL copied.'},function(){$('um').textContent='Copy not allowed here.'})};
+  bs[1].onclick=function(){if(!confirm('Delete this image?'))return;if(db&&o.id)db.collection('ahk_gallery').doc(o.id).delete();imgs.splice(i,1);if(!db)ls('ahk_imgs',imgs);render();thumbs()};t.appendChild(d)})}
+$('fi').onchange=function(e){var fs=Array.from(e.target.files),done=0;$('um').textContent='Compressing...';
+  fs.reduce(function(p,f){return p.then(function(){return compress(f).then(function(d){var o={src:d};
+    if(db)return db.collection('ahk_gallery').add({src:d,t:Date.now()}).then(function(r){o.id=r.id;imgs.push(o)});imgs.push(o);done++}).catch(function(){})})},Promise.resolve()).then(function(){
+    if(!db&&ls('ahk_imgs',imgs)===null)$('um').textContent='Browser storage full - delete some images or use Firebase.';else $('um').textContent=fs.length+' image(s) compressed, converted to URL and uploaded.';
+    $('fi').value='';render();thumbs()})};
+$('rSpd').oninput=function(){$('rSv').textContent=this.value+'s'};
+$('rSave').onclick=function(){cfg={auto:$('rAuto').checked,spd:+$('rSpd').value,dir:+$('rDir').value,size:+$('rSz').value,pause:$('rPause').checked};saveCfg();render();$('um').textContent='Rotation saved.'};
+$('close').onclick=function(){$('adm').classList.remove('on')};
+$('lo').onclick=function(){sessionStorage.removeItem('ahk_sa');$('adm').classList.remove('on')};
+window.addEventListener("resize",render);load(function(){render();requestAnimationFrame(tick)});
+})();
+</script>
 </body>
 </html>
