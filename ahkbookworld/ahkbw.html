@@ -535,9 +535,21 @@ footer { background:#103d32; color:white; text-align:center; padding:20px 16px c
         <input id="pothiCommonUrl" type="url" placeholder="https://store.pothi.com/">
         <p class="muted">This link will be used for the general "Browse Pothi" button on all books. Leave blank to use the default homepage.</p>
       </div>
+      <div class="field full">
+        <label>Public results (visitors can always rate &amp; comment)</label>
+        <p class="muted">Hidden results stay visible to you while signed in (marked 🔒). Set to Show when you are ready to make them public.</p>
+      </div>
+      <div class="field">
+        <label for="setShowViews">Views count</label>
+        <select id="setShowViews"><option value="show">Show</option><option value="hide">Hide</option></select>
+      </div>
       <div class="field">
         <label for="setShowRatings">Ratings &amp; stars</label>
         <select id="setShowRatings"><option value="show">Show</option><option value="hide">Hide</option></select>
+      </div>
+      <div class="field">
+        <label for="setShowComments">Comments list</label>
+        <select id="setShowComments"><option value="show">Show</option><option value="hide">Hide</option></select>
       </div>
       <div class="field">
         <label for="setMediaFirst">Show first on book cards</label>
@@ -762,6 +774,8 @@ const defaultData = {
   publicUrl: "",
   pothiCommonUrl: "",
   showRatings: true,
+  showViews: true,
+  showComments: true,
   mediaFirst: "video",
   shareOpen: false,
   books: [{
@@ -792,6 +806,8 @@ let unsubscribeComments = null;
 let currentReviewBookId = null;
 
 let isAdminSession = false;
+const vis = k => isAdminSession || data[k] !== false;
+const lockMark = k => (isAdminSession && data[k] === false) ? ' <span title="Hidden from public">🔒</span>' : '';
 let currentUser = null;
 let _isClaimAdmin = false;
 let _adminTimeoutTimer = null;
@@ -804,6 +820,8 @@ function loadCache() {
       if (typeof saved.publicUrl !== "string") saved.publicUrl = "";
       if (typeof saved.pothiCommonUrl !== "string") saved.pothiCommonUrl = "";
       saved.showRatings = saved.showRatings !== false;
+      saved.showViews = saved.showViews !== false;
+      saved.showComments = saved.showComments !== false;
       saved.mediaFirst = saved.mediaFirst === "cover" ? "cover" : "video";
       saved.shareOpen = saved.shareOpen === true;
       saved.books.forEach(b => {
@@ -824,6 +842,8 @@ function saveCache() {
       publicUrl: data.publicUrl || "",
       pothiCommonUrl: data.pothiCommonUrl || "",
       showRatings: data.showRatings !== false,
+      showViews: data.showViews !== false,
+      showComments: data.showComments !== false,
       mediaFirst: data.mediaFirst === "cover" ? "cover" : "video",
       shareOpen: data.shareOpen === true,
       socials:   data.socials   || {},
@@ -873,6 +893,7 @@ onAuthStateChanged(auth, async (user) => {
     indicator.textContent = isAdminSession ? "Admin session active" : "Not signed in";
   }
 
+  try { renderBooks(true); } catch (e) {}
   if (isAdminSession) {
     flashSync("🔓 Admin session active");
     _touchAdminActivity();
@@ -928,6 +949,7 @@ async function openAdmin() {
       isAdminSession = true;
       currentUser = result.user;
       startAdminBooksListener();
+      try { renderBooks(true); } catch (e) {}
       _touchAdminActivity();
       const ind = document.getElementById("authIndicator");
       if (ind) { ind.classList.remove("locked"); ind.textContent = "Admin session active"; }
@@ -1049,6 +1071,8 @@ async function pushSettingsToCloud() {
       publicUrl: data.publicUrl || "",
       pothiCommonUrl: data.pothiCommonUrl || "",
       showRatings: data.showRatings !== false,
+      showViews: data.showViews !== false,
+      showComments: data.showComments !== false,
       mediaFirst: data.mediaFirst === "cover" ? "cover" : "video",
       shareOpen: data.shareOpen === true,
       socials: data.socials || {}
@@ -1072,6 +1096,8 @@ function startLiveSync() {
       data.publicUrl = s.publicUrl || "";
       data.pothiCommonUrl = s.pothiCommonUrl || "";
       data.showRatings = s.showRatings !== false;
+      data.showViews = s.showViews !== false;
+      data.showComments = s.showComments !== false;
       data.mediaFirst = s.mediaFirst === "cover" ? "cover" : "video";
       data.shareOpen = s.shareOpen === true;
       data.socials   = s.socials   || {};
@@ -1586,12 +1612,12 @@ function renderReviewModal(b) {
     </h2>
     <p class="muted" style="margin:0 0 6px; font-size:13px;">by ${escapeHtml(b.author || 'Author')}</p>
 
-    <div class="review-stats">
-      <div>
+    <div class="review-stats" ${(!vis('showViews') && !vis('showRatings')) ? 'style="display:none"' : ''}>
+      ${!vis('showViews') ? "" : `<div>
         <strong id="modalViews">${stat.views.toLocaleString()}</strong>
-        <div class="muted">👁 views</div>
-      </div>
-      ${data.showRatings === false ? "" : `<div>
+        <div class="muted">👁 views${lockMark('showViews')}</div>
+      </div>`}
+      ${!vis('showRatings') ? "" : `<div>
         <strong id="modalAvg">${stat.ratingCount > 0 ? stat.avg.toFixed(1) : '—'}</strong>
         <div class="muted" id="modalCount">${stat.ratingCount} rating${stat.ratingCount === 1 ? '' : 's'}</div>
       </div>`}
@@ -1599,13 +1625,13 @@ function renderReviewModal(b) {
 
     <p style="font-size:14px; line-height:1.6; margin:12px 0 0; color:#3a4b44;">${escapeHtml(b.description || '')}</p>
 
-    ${data.showRatings === false ? "" : `<h3 style="margin:20px 0 0; font-size:15px; color:var(--ink);">Rate this book</h3>
+    ${`<h3 style="margin:20px 0 0; font-size:15px; color:var(--ink);">Rate this book</h3>
     <div class="star-input" id="starInput">${starButtons}</div>
     <p class="muted" style="margin:0 0 4px; font-size:12px;">${ratingHint}</p>
     <p id="ratingMsg" class="status" style="margin:2px 0 0; font-size:12px;"></p>`}
 
     <h3 style="margin:22px 0 8px; font-size:15px; color:var(--ink);">💬 Comments</h3>
-    ${isAdminSession ? '<p class="muted" style="margin:0 0 8px; font-size:11.5px;">🔐 Admin mode — you can delete any comment below.</p>' : ''}
+    ${isAdminSession ? '<p class="muted" style="margin:0 0 8px; font-size:11.5px;">🔐 Admin mode — you can delete any comment below.' + (data.showComments === false ? ' 🔒 Comments are hidden from the public.' : '') + '</p>' : ''}
     <div id="commentsList" class="comments-list">
       <p class="muted" style="font-size:13px;">Loading comments…</p>
     </div>
@@ -1622,6 +1648,10 @@ function renderReviewModal(b) {
 function renderCommentsList(comments) {
   const el = document.getElementById('commentsList');
   if (!el) return;
+  if (!vis('showComments')) {
+    el.innerHTML = '<p class="muted" style="font-size:13px;">Your comment is welcome. Comments are reviewed by the author before they appear publicly.</p>';
+    return;
+  }
   if (!comments.length) {
     el.innerHTML = '<p class="muted" style="font-size:13px;">No comments yet. Be the first to share your thoughts!</p>';
     return;
@@ -1763,7 +1793,8 @@ function renderBooks(preserveScroll = false) {
       ? `<img class="cover" src="${escapeHtml(backCover)}" alt="Back Cover of ${escapeHtml(b.title)}" data-title="Back Cover Missing" onerror="coverError(this)">`
       : `<div class="cover-placeholder">Back Cover Not Available</div>`;
 
-    const showR = data.showRatings !== false;
+    const showR = vis('showRatings');
+    const showV = vis('showViews');
     const videoFirst = hasVideo && data.mediaFirst !== "cover";
     const ratingStarsHtml = !showR ? "" : stat.ratingCount > 0
       ? `<span class="rating-stars">${starsString(stat.avg)}</span> <strong>${stat.avg.toFixed(1)}</strong> <span class="muted">(${stat.ratingCount})</span>`
@@ -1789,10 +1820,10 @@ function renderBooks(preserveScroll = false) {
         <h3>${escapeHtml(b.title)}</h3>
         <div class="author">By ${escapeHtml(b.author || "Author")} ${hasVideo ? ' • <span style="color:var(--accent)">Has Video</span>' : ''}</div>
 
-        <div class="book-stats" onclick="openReviews('${b.id}')" style="cursor:pointer;" role="button" tabindex="0" title="See reviews">
-          <span class="stat-item">👁 <strong id="views-${b.id}">${stat.views.toLocaleString()}</strong> views</span>
-          ${showR ? `<span class="stat-item" id="rating-${b.id}">${ratingStarsHtml}</span>` : ""}
-        </div>
+        ${(showV || showR) ? `<div class="book-stats" onclick="openReviews('${b.id}')" style="cursor:pointer;" role="button" tabindex="0" title="See reviews">
+          ${showV ? `<span class="stat-item">👁 <strong id="views-${b.id}">${stat.views.toLocaleString()}</strong> views${lockMark('showViews')}</span>` : ""}
+          ${showR ? `<span class="stat-item" id="rating-${b.id}">${ratingStarsHtml}${lockMark('showRatings')}</span>` : ""}
+        </div>` : ""}
 
         <p class="description" id="desc-${b.id}">${escapeHtml(b.description || "Discover this book and explore its ideas.")}</p>
         <button class="read-more-btn hidden" id="btn-desc-${b.id}" onclick="toggleDesc('${b.id}')">Read More</button>
@@ -1802,7 +1833,7 @@ function renderBooks(preserveScroll = false) {
           ${pothiBuy ? `<a class="buy-btn buy-pothi" href="${escapeHtml(pothiBuy)}" target="_blank" rel="noopener"><span class="buy-ico">📖</span><span class="buy-txt"><small>Indian Edition</small><b>Buy on Pothi</b></span></a>` : ""}
         </div>` : ""}
         <div class="card-actions engage-row" style="margin-top:10px;">
-          <button class="gold" onclick="openReviews('${b.id}')">${showR ? "⭐ Rate &amp; Review" : "💬 Comments"}</button>
+          <button class="gold" onclick="openReviews('${b.id}')">⭐ Rate &amp; Review</button>
           <button class="share-btn" onclick="toggleSharePop('${b.id}')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg>Share Book</button>
         </div>
         <div class="share-pop" id="sp-${b.id}">
@@ -1930,6 +1961,8 @@ function printQR() { const d = document.getElementById('shareDetails'); if (d) d
 function loadPublicUrl() {
   const g = id => document.getElementById(id);
   if (g("setShowRatings")) g("setShowRatings").value = data.showRatings === false ? "hide" : "show";
+  if (g("setShowViews"))    g("setShowViews").value    = data.showViews === false ? "hide" : "show";
+  if (g("setShowComments")) g("setShowComments").value = data.showComments === false ? "hide" : "show";
   if (g("setMediaFirst"))  g("setMediaFirst").value  = data.mediaFirst === "cover" ? "cover" : "video";
   if (g("setShareOpen"))   g("setShareOpen").value   = data.shareOpen === true ? "open" : "closed";
   if (g("shareDetails"))   g("shareDetails").open    = data.shareOpen === true;
@@ -1952,6 +1985,8 @@ async function saveAppSettings() {
   data.publicUrl = raw ? safeUrl(raw) : "";
   data.pothiCommonUrl = raw2 ? safeUrl(raw2) : "";
   data.showRatings = document.getElementById("setShowRatings").value !== "hide";
+  data.showViews = document.getElementById("setShowViews").value !== "hide";
+  data.showComments = document.getElementById("setShowComments").value !== "hide";
   data.mediaFirst  = document.getElementById("setMediaFirst").value === "cover" ? "cover" : "video";
   data.shareOpen   = document.getElementById("setShareOpen").value === "open";
   document.getElementById("shareDetails").open = data.shareOpen;
@@ -2243,6 +2278,8 @@ async function importData(event) {
       if (typeof data.publicUrl !== "string") data.publicUrl = "";
       if (typeof data.pothiCommonUrl !== "string") data.pothiCommonUrl = "";
       data.showRatings = data.showRatings !== false;
+      data.showViews = data.showViews !== false;
+      data.showComments = data.showComments !== false;
       data.mediaFirst = data.mediaFirst === "cover" ? "cover" : "video";
       data.shareOpen = data.shareOpen === true;
       data.books.forEach(b => {
