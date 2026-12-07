@@ -393,7 +393,7 @@ function compress(file){return new Promise(function(res,rej){var im=new Image(),
   im.onerror=function(){rej()};im.src=u})}
 function render(){if(cfg.size===150)cfg.size=230;
   var ring=$('ring'),g=$('gal');ring.innerHTML='';$('galw').className=imgs.length?'galw on':'galw';if(!imgs.length)return;
-  var n=imgs.length,w=Math.min(cfg.size,Math.round(window.innerWidth*0.36),Math.round(window.innerHeight*0.235/1.33)),h=Math.round(w*1.33),slots=Math.max(n,5),step=360/slots,rad=Math.round((w/2+10)/Math.tan(Math.PI/slots));
+  var n=imgs.length,w=Math.min(cfg.size,Math.round(window.innerWidth*0.46),Math.round(window.innerHeight*0.31/1.33)),h=Math.round(w*1.33),slots=Math.max(n,5),step=360/slots,rad=Math.round((w/2+10)/Math.tan(Math.PI/slots));
   g.style.height=(h+30)+'px';ring.style.width=w+'px';ring.style.height=h+'px';ring.style.marginLeft=(-w/2)+'px';ring.setAttribute('data-rad',rad);ring.setAttribute('data-step',step);shown=0;$('cur').style.display='block';
   imgs.forEach(function(o,i){var c=document.createElement('div');c.className='card';var t='rotateY('+(i*step)+'deg) translateZ('+rad+'px)';c.style.webkitTransform=t;c.style.transform=t;
     var im=document.createElement('img');im.src=o.src;im.alt='Book';c.appendChild(im);c.onclick=function(){$('lbi').src=o.src;$('lbn').textContent=(i+1)+'/'+n;$('lba').setAttribute('href',o.link||('ahkbw.html?book='+(i+1)));$('lb').classList.add('on');lbOpen=true};ring.appendChild(c)})}
