@@ -29,7 +29,6 @@ body {
   padding: 10px 0 calc(14px + env(safe-area-inset-bottom,0px));
 }
 
-/* Decorative Background Circles */
 body::before, body::after { content:""; position:absolute; border-radius:50%; z-index:0 }
 body::before { width:60vw; height:60vw; background:rgba(16,61,50,.04); top:-20vw; right:-20vw }
 body::after  { width:40vw; height:40vw; background:rgba(229,182,91,.08); bottom:-15vw; left:-15vw }
@@ -114,7 +113,6 @@ footer {
 .cur { display:none; margin:-22px 0 26px; font-weight:bold; letter-spacing:2px; color:var(--accent); font-size:18px }
 .cur b { color:var(--gold); font-size:22px }
 
-/* Lightbox */
 .lb { position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(10,25,20,.88); display:none; align-items:center; justify-content:center; flex-direction:column; z-index:50; padding:20px }
 .lb.on { display:flex }
 .lb img { max-width:92vw; max-height:72vh; border-radius:12px; border:3px solid var(--gold); cursor:pointer; animation:zoom .35s ease-out }
@@ -123,7 +121,6 @@ footer {
 .lbn { color:#fff; margin-top:10px; font-weight:bold; letter-spacing:1px }
 .x { position:absolute; top:14px; right:18px; color:#fff; font-size:34px; cursor:pointer; background:none; border:0 }
 
-/* Modals */
 .md { position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,.6); display:none; align-items:center; justify-content:center; z-index:60; padding:14px }
 .md.on { display:flex }
 .box { background:#fff; border-radius:14px; padding:20px; width:100%; max-width:520px; max-height:92vh; overflow:auto; text-align:left; position:relative }
@@ -258,7 +255,6 @@ document.addEventListener("DOMContentLoaded", function() {
 
 <script>
 (function(){
-// ---------- FIREBASE CONFIG ----------
 var FIREBASE_CONFIG = {
   apiKey: "AIzaSyCUAzDUa6uB2GoFSt71wn1_bJ1YG_q4SQ8",
   authDomain: "ahk-book-world.firebaseapp.com",
@@ -681,8 +677,17 @@ function render(){
       $('lbi').src=o.src;
       $('lbn').textContent=(i+1)+'/'+n;
       
-      // Save the link exactly as admin entered it. If empty, fallback to book index.
-      $('lba').setAttribute('href', o.link || ('ahkbw.html?book=book'+(i+1)));
+      // If the admin entered a full link, use it. Otherwise, format it with the book ID.
+      var targetLink = o.link;
+      if(targetLink && !targetLink.includes('ahkbw.html')) {
+         // If admin only typed "book1", make it "ahkbw.html?book=book1"
+         targetLink = 'ahkbw.html?book=' + targetLink;
+      } else if (!targetLink) {
+         // Fallback if no link is provided at all
+         targetLink = 'ahkbw.html';
+      }
+      
+      $('lba').setAttribute('href', targetLink);
       
       $('lb').classList.add('on');
       lbOpen=true;
@@ -747,7 +752,7 @@ function thumbs(){
       '<img src="'+o.src+'" alt="">' +
       '<button class="b">Copy URL</button>' +
       '<button class="b r">Delete</button>' +
-      '<input type="text" placeholder="Link e.g. ahkbw.html?book=book1" ' +
+      '<input type="text" placeholder="Book ID (e.g. book1)" ' +
       'style="width:100%;margin-top:4px;padding:6px;font-size:12px;border:1px solid #ccc;border-radius:6px">';
 
     var bs=d.querySelectorAll('button');
