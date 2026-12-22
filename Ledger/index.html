@@ -92,7 +92,7 @@ const EC={Food:'🍽️',Transport:'🚌',Housing:'🏠',Bills:'💡',Health:'�
 const IC={Salary:'💼',Business:'📈',Gift:'🎁',Other:'💰'};
 const DK='ledger.v1';let S={tx:[],bud:{},goals:[],cur:'₹',custom:{e:{},i:{}}};
 try{const r=localStorage.getItem(DK);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
-S.custom=S.custom||{e:{},i:{}};S.bp=S.bp||{};Object.assign(EC,S.custom.e);Object.assign(IC,S.custom.i);
+S.custom=S.custom||{e:{},i:{}};S.bp=S.bp||{};S.br=S.br||{};Object.assign(EC,S.custom.e);Object.assign(IC,S.custom.i);
 let saveErr=false;const save=()=>{try{localStorage.setItem(DK,JSON.stringify(S));saveErr=false}catch(e){saveErr=true}};
 const $=s=>document.querySelector(s);
 let tab='home',type='e',m=new Date();m.setDate(1);
@@ -107,7 +107,7 @@ function prevKey(k){const [y,mo]=k.split('-').map(Number);return ym(new Date(y,m
 function health(k){const s=stats(k);if(!s.a.length)return null;
 let sc=0,why=[];
 const sv=Math.max(0,Math.min(1,s.rate/.2));sc+=sv*40;
-const bk=Object.keys(S.bud).filter(c=>S.bud[c]>0);
+const bk=Object.keys(S.bud).filter(c=>S.bud[c]>0&&bmon(c,k)>0);
 let bs=20;if(bk.length){const ok=bk.filter(c=>(s.by[c]||0)<=bmon(c,k)).length;bs=ok/bk.length*30}else bs=15;sc+=bs;
 const top=Math.max(0,...Object.values(s.by));const dv=s.exp?1-Math.max(0,top/s.exp-.4)/.6:1;sc+=Math.max(0,dv)*15;
 const days=new Set(s.a.map(t=>t.d)).size;sc+=Math.min(1,days/15)*15;
@@ -170,9 +170,9 @@ function restore(txt){let o;try{o=JSON.parse(txt)}catch(e){return'That is not a 
 const d=o&&o.app=='ledger'?o.data:null;if(!d||!Array.isArray(d.tx))return'That is not a Ledger backup.';
 const tx=d.tx.filter(t=>t&&isFinite(t.a)&&t.a>0&&(t.t=='e'||t.t=='i')&&typeof t.d=='string'&&/^\d{4}-\d{2}-\d{2}/.test(t.d)).map(t=>({id:t.id||Date.now()+Math.random(),t:t.t,a:+t.a,c:clean(t.c)||'Other',n:String(t.n||'').replace(/[<>]/g,'').slice(0,80),d:t.d.slice(0,10)}));
 const cu={e:{},i:{}};['e','i'].forEach(k=>{const s=(d.custom||{})[k]||{};Object.keys(s).forEach(c=>{const n=clean(c);if(n)cu[k][n]=String(s[c]).slice(0,4)})});
-const bud={},bp={};Object.keys(d.bud||{}).forEach(c=>{const n=clean(c),v=+d.bud[c];if(n&&v>0){bud[n]=v;const q=(d.bp||{})[c];bp[n]=q=='d'||q=='y'?q:'m'}});
+const bud={},bp={},br={};Object.keys(d.bud||{}).forEach(c=>{const n=clean(c),v=+d.bud[c];if(n&&v>0){bud[n]=v;const q=(d.bp||{})[c],r0=(d.br||{})[c],ok=q=='r'&&r0&&/^\d{4}-\d{2}-\d{2}$/.test(r0.f)&&/^\d{4}-\d{2}-\d{2}$/.test(r0.t);if(ok)br[n]={f:r0.f,t:r0.t};bp[n]=ok?'r':(q=='d'||q=='y'?q:'m')}});
 const goals=(d.goals||[]).filter(g=>g&&g.t>0).map(g=>({n:String(g.n||'Goal').replace(/[<>]/g,'').slice(0,40),t:+g.t}));
-S={tx,bud,goals,cur:String(d.cur||'\u20b9').slice(0,3),custom:cu,bp,lb:Date.now()};Object.assign(EC,cu.e);Object.assign(IC,cu.i);save();render();return'Restored '+tx.length+' entries.'}
+S={tx,bud,goals,cur:String(d.cur||'\u20b9').slice(0,3),custom:cu,bp,br,lb:Date.now()};Object.assign(EC,cu.e);Object.assign(IC,cu.i);save();render();return'Restored '+tx.length+' entries.'}
 let rsArm=false;
 document.addEventListener('click',e=>{const id=e.target.id;
 if(id=='bdl'){const ok=dl('ledger-backup-'+new Date().toISOString().slice(0,10)+'.json',bjson(),'application/json');doneBackup(ok?'Backup file downloaded. If nothing appeared, use Copy backup text.':'Download is not available here. Use Copy backup text.')}
@@ -198,14 +198,14 @@ return`<div class="card"><h2 style="margin:0 0 4px;font-size:18px">Search entrie
 <label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" data-f="mo" ${F.mo?'checked':''} style="width:auto"> Only the month shown above</label>
 <button class="sm" id="sclr" style="margin-top:10px">Clear filters</button></div><div id="sr"></div>`}
 function sres(){const el=$('#sr');if(!el)return;const q=F.q.trim().toLowerCase(),mk=ym(m),memo={};
-const bs=t=>{if(t.t!='e'||!S.bud[t.c])return'';const k=t.d.slice(0,7);const b=bmon(t.c,k);const sp=(memo[k]=memo[k]||stats(k).by)[t.c]||0;return sp>b?'over':'within'};
+const bs=t=>{if(t.t!='e'||!S.bud[t.c])return'';const k=t.d.slice(0,7);const b=bmon(t.c,k);if(!b)return'';const sp=(memo[k]=memo[k]||stats(k).by)[t.c]||0;return sp>b?'over':'within'};
 const r=S.tx.filter(t=>(!F.t||t.t==F.t)&&(!F.c||t.c==F.c)&&(!F.from||t.d>=F.from)&&(!F.to||t.d<=F.to)&&(!F.mo||t.d.startsWith(mk))&&(!F.b||bs(t)==F.b)&&(!q||[t.n||'',t.c,String(t.a),t.d,t.t=='e'?'expense':'income'].some(x=>x.toLowerCase().includes(q))));
 if(!r.length){el.innerHTML='<div class="card empty">No matching entries.</div>';return}
 const inc=r.filter(t=>t.t=='i').reduce((s,t)=>s+t.a,0),exp=r.filter(t=>t.t=='e').reduce((s,t)=>s+t.a,0);
 const mo={},ca={};r.forEach(t=>{const k=t.d.slice(0,7);(mo[k]=mo[k]||{i:0,e:0})[t.t]+=t.a;const c=ca[t.c]=ca[t.c]||{i:0,e:0};c[t.t]+=t.a});
 const ks=Object.keys(mo).sort().reverse();
 const ml=k=>new Date(k+'-01T00:00').toLocaleString('en',{month:'short',year:'numeric'});
-const bb=(c,k)=>{if(!S.bud[c])return'';const b=bmon(c,k);const sp=stats(k).by[c]||0;return sp>b?`<div class="neg" style="font-size:13px">Over budget by ${fmt(sp-b)} (limit ${fmt(b)})</div>`:`<div class="pos" style="font-size:13px">Within budget, ${fmt(b-sp)} left of ${fmt(b)}</div>`};
+const bb=(c,k)=>{if(!S.bud[c])return'';const b=bmon(c,k);if(!b)return'';const sp=stats(k).by[c]||0;return sp>b?`<div class="neg" style="font-size:13px">Over budget by ${fmt(sp-b)} (limit ${fmt(b)})</div>`:`<div class="pos" style="font-size:13px">Within budget, ${fmt(b-sp)} left of ${fmt(b)}</div>`};
 const byM=ks.map(k=>`<div class="item"><div class="t"><div><b>${ml(k)}</b></div><div class="mute">${fmt(mo[k].i)} in · ${fmt(mo[k].e)} out · net ${fmt(mo[k].i-mo[k].e)}</div>${F.c&&mo[k].e?bb(F.c,k):''}</div></div>`).join('');
 const byC=Object.keys(ca).sort((a,b)=>(ca[b].e+ca[b].i)-(ca[a].e+ca[a].i)).map(c=>`<div class="item"><div class="dot">${EC[c]||IC[c]||'\u{1F9FE}'}</div><div class="t"><div>${esc(c)}</div><div class="mute">${ca[c].e?'Spent '+fmt(ca[c].e):''}${ca[c].e&&ca[c].i?' · ':''}${ca[c].i?'Earned '+fmt(ca[c].i):''}</div>${ks.length==1&&ca[c].e?bb(c,ks[0]):''}</div></div>`).join('');
 el.innerHTML=`<div class="row3"><div class="card"><span class="mute">Income</span><b class="pos">${fmt(inc)}</b></div><div class="card"><span class="mute">Spent</span><b class="neg">${fmt(exp)}</b></div><div class="card"><span class="mute">Net · ${r.length}</span><b>${fmt(inc-exp)}</b></div></div>
@@ -216,17 +216,24 @@ document.addEventListener('input',e=>{const t=e.target;if(!t.dataset.f)return;F[
 document.addEventListener('click',e=>{if(e.target.id=='sclr'){Object.assign(F,{q:'',t:'',c:'',b:'',from:'',to:'',mo:false});render()}});
 
 const dim=k=>{const [y,mo]=k.split('-').map(Number);return new Date(y,mo,0).getDate()};
-function bmon(c,k){const a=S.bud[c]||0,p=S.bp[c]||'m';return p=='d'?a*dim(k):p=='y'?a/12:a}
-function bl(c){const p=S.bp[c]||'m';return fmt(S.bud[c])+(p=='d'?'/day':p=='y'?'/year':'/month')}
+function rdays(c){const r=S.br[c];if(!r||!r.f||!r.t||r.t<r.f)return null;return Math.round((new Date(r.t+'T00:00')-new Date(r.f+'T00:00'))/864e5)+1}
+function bmon(c,k){const a=S.bud[c]||0,p=S.bp[c]||'m';if(p=='r'){const n=rdays(c);if(!n)return 0;const ms=new Date(k+'-01T00:00'),me=new Date(ms.getFullYear(),ms.getMonth()+1,0),f=new Date(S.br[c].f+'T00:00'),t=new Date(S.br[c].t+'T00:00'),s=f>ms?f:ms,e=t<me?t:me,ov=Math.round((e-s)/864e5)+1;return ov>0?a/n*ov:0}return p=='d'?a*dim(k):p=='y'?a/12:a}
+const fD=d=>new Date(d+'T00:00').toLocaleDateString('en',{day:'numeric',month:'short',year:'2-digit'});
+function rUse(c,ex,a){const n=rdays(c),r=S.br[c];if(!n)return'<div class="mute">'+(r&&r.f&&r.t&&r.t<r.f?'The end date is before the start date.':'Pick a from and to date.')+'</div>';
+const sp=ex.filter(t=>t.d>=r.f&&t.d<=r.t).reduce((s,t)=>s+t.a,0),td=ld(new Date()),mo=Math.round(n/30.44*10)/10,yr=Math.round(n/365.25*100)/100,dd=x=>Math.round((new Date(x+'T00:00')-new Date(td+'T00:00'))/864e5);
+const st=td<r.f?'Starts in '+dd(r.f)+' days':td>r.t?'Range ended':dd(r.t)+' days left';
+return brow('Range total',sp,a)+`<div class="mute">${n} days (about ${mo} months, ${yr} years) · ${fmt(a/n)} per day · ${st}</div>`}
+function bl(c){const p=S.bp[c]||'m';if(p=='r'){const r=S.br[c];return fmt(S.bud[c])+(r&&r.f&&r.t?' ('+fD(r.f)+' to '+fD(r.t)+')':' (custom range)')}return fmt(S.bud[c])+(p=='d'?'/day':p=='y'?'/year':'/month')}
 const ld=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 function brow(l,sp,lim){return`<div class="bar"><i class="${sp>lim?'over':''}" style="width:${Math.min(100,sp/lim*100)}%"></i></div><div class="mute">${l}: ${fmt(sp)} of ${fmt(lim)} · ${sp>lim?fmt(sp-lim)+' over':fmt(lim-sp)+' left'}</div>`}
 function bUse(c){const a=S.bud[c];if(!a)return'';const p=S.bp[c]||'m',now=new Date(),k=ym(m),ex=S.tx.filter(t=>t.t=='e'&&t.c==c);
 const sum=f=>ex.filter(t=>f(t.d)).reduce((s,t)=>s+t.a,0),mS=sum(d=>d.startsWith(k));
+if(p=='r')return rUse(c,ex,a);
 if(p=='d'){const today=ym(now)==k?brow('Today',sum(d=>d==ld(now)),a):'';return today+brow('This month',mS,a*dim(k))}
 if(p=='y')return brow('This year',sum(d=>d.startsWith(k.slice(0,4))),a)+brow('This month (1/12 share)',mS,a/12);
 return brow('This month',mS,a)}
 function bRef(c){const e=document.querySelector(`[data-bu="${CSS.escape(c)}"]`);if(e)e.innerHTML=bUse(c)}
-function budgets(){return`<div class="card"><h2 style="margin:0 0 4px;font-size:18px">Budgets</h2><div class="mute">Set a limit per category and choose how often it resets: daily, monthly or yearly.</div>${Object.keys(EC).map(c=>{const p=S.bp[c]||'m';return`<div style="margin-top:14px"><label for="b_${c}">${EC[c]} ${c}${S.custom.e[c]?` <button class="del" style="font-size:13px" data-rc="${c}">remove</button>`:''}</label><div style="display:grid;grid-template-columns:1fr 118px;gap:8px"><input id="b_${c}" data-bud="${c}" type="number" min="0" inputmode="decimal" value="${S.bud[c]||''}" placeholder="No limit"><select data-bp="${c}" aria-label="${c} budget period"><option value="d" ${p=='d'?'selected':''}>Per day</option><option value="m" ${p=='m'?'selected':''}>Per month</option><option value="y" ${p=='y'?'selected':''}>Per year</option></select></div><div data-bu="${c}">${bUse(c)}</div></div>`}).join('')}</div>`}
+function budgets(){return`<div class="card"><h2 style="margin:0 0 4px;font-size:18px">Budgets</h2><div class="mute">Set a limit per category and choose how often it resets: daily, monthly or yearly.</div>${Object.keys(EC).map(c=>{const p=S.bp[c]||'m';return`<div style="margin-top:14px"><label for="b_${c}">${EC[c]} ${c}${S.custom.e[c]?` <button class="del" style="font-size:13px" data-rc="${c}">remove</button>`:''}</label><div style="display:grid;grid-template-columns:1fr 118px;gap:8px"><input id="b_${c}" data-bud="${c}" type="number" min="0" inputmode="decimal" value="${S.bud[c]||''}" placeholder="No limit"><select data-bp="${c}" aria-label="${c} budget period"><option value="d" ${p=='d'?'selected':''}>Per day</option><option value="m" ${p=='m'?'selected':''}>Per month</option><option value="y" ${p=='y'?'selected':''}>Per year</option><option value="r" ${p=='r'?'selected':''}>Custom range</option></select></div><div data-bd="${c}" style="display:${p=='r'?'grid':'none'};grid-template-columns:1fr 1fr;gap:8px"><div><label for="bf_${c}">From</label><input id="bf_${c}" type="date" data-bf="${c}" value="${(S.br[c]||{}).f||''}"></div><div><label for="bt_${c}">To</label><input id="bt_${c}" type="date" data-bt="${c}" value="${(S.br[c]||{}).t||''}"></div></div><div data-bu="${c}">${bUse(c)}</div></div>`}).join('')}</div>`}
 function render(){const k=ym(m);$('#ml').textContent=m.toLocaleString('en',{month:'long',year:'numeric'});
 const T={home:'Home',search:'Search',analysis:'Analysis',budgets:'Budgets',goals:'Goals',backup:'Backup'};
 $('#tabs').innerHTML=Object.keys(T).map(t=>`<button data-tab="${t}" class="${t==tab?'on':''}">${T[t]}</button>`).join('');
@@ -235,11 +242,12 @@ document.addEventListener('click',e=>{const t=e.target;
 if(t.dataset.tab){tab=t.dataset.tab;render()}
 if(t.dataset.del){S.tx=S.tx.filter(x=>x.id!=t.dataset.del);save();render()}
 if(t.dataset.g!==undefined){S.goals.splice(+t.dataset.g,1);save();render()}
-if(t.dataset.rc){delete EC[t.dataset.rc];delete S.custom.e[t.dataset.rc];delete S.bud[t.dataset.rc];delete S.bp[t.dataset.rc];save();render()}
+if(t.dataset.rc){delete EC[t.dataset.rc];delete S.custom.e[t.dataset.rc];delete S.bud[t.dataset.rc];delete S.bp[t.dataset.rc];delete S.br[t.dataset.rc];save();render()}
 if(t.id=='gadd'){const n=$('#gn').value.trim(),v=+$('#gt').value;if(n&&v>0){S.goals.push({n,t:v});save();render()}}});
 document.addEventListener('change',e=>{const t=e.target;
 if(t.dataset.bud){const v=+t.value;if(v>0)S.bud[t.dataset.bud]=v;else delete S.bud[t.dataset.bud];save();bRef(t.dataset.bud)}
-if(t.dataset.bp){S.bp[t.dataset.bp]=t.value;save();bRef(t.dataset.bp)}
+if(t.dataset.bp){S.bp[t.dataset.bp]=t.value;save();const bd=document.querySelector('[data-bd="'+CSS.escape(t.dataset.bp)+'"]');if(bd)bd.style.display=t.value=='r'?'grid':'none';bRef(t.dataset.bp)}
+if(t.dataset.bf||t.dataset.bt){const c=t.dataset.bf||t.dataset.bt;S.br[c]=Object.assign(S.br[c]||{},t.dataset.bf?{f:t.value}:{t:t.value});save();bRef(c)}
 if(t.id=='cur'){S.cur=t.value||'₹';save()}});
 let editId=null,eArm=false;
 function openE(t){editId=t.id;eArm=false;type=t.t;document.querySelectorAll('.seg button').forEach(x=>x.className=x.dataset.t==type?'on '+type:'');cats();
