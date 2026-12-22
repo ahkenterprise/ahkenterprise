@@ -140,11 +140,11 @@ const gr=p.net||0;
 return`${nudge()}<div class="card hero"><div><div class="mute">Net this month</div><div class="big ${s.net<0?'neg':''}">${s.net<0?'−':''}${fmt(Math.abs(s.net))}</div><div class="mute">${p.a.length?`${s.net>=p.net?'▲':'▼'} ${fmt(Math.abs(s.net-p.net))} vs last month`:'Start tracking to see growth'}</div></div>
 <div class="score" style="background:conic-gradient(${col} ${(h?h.sc:0)*3.6}deg,var(--line) 0)"><div style="background:var(--card);width:76px;height:76px;border-radius:50%;display:grid;place-items:center"><div><b>${h?h.sc:'–'}</b><div class="mute" style="font-size:11px">${h?h.g[1]:'Rating'}</div></div></div></div></div>
 <div class="row3"><div class="card"><span class="mute">Income</span><b class="pos">${fmt(s.inc)}</b></div><div class="card"><span class="mute">Spent</span><b class="neg">${fmt(s.exp)}</b></div><div class="card"><span class="mute">Saved</span><b>${Math.round(Math.max(0,s.rate)*100)}%</b></div></div>
-<div class="card"><h2 style="margin:0 0 6px;font-size:18px">Advice</h2>${advice(k).map(x=>`<div class="tip">${x}</div>`).join('')}</div>
+${ovCard(k)}<div class="card"><h2 style="margin:0 0 6px;font-size:18px">Advice</h2>${advice(k).map(x=>`<div class="tip">${x}</div>`).join('')}</div>
 <div class="card"><h2 style="margin:0 0 4px;font-size:18px">Recent</h2>${list(s.a,6)}</div>`}
 function analysis(k){const s=stats(k),e=Object.entries(s.by).sort((a,b)=>b[1]-a[1]);
 const cats=e.length?e.map(([c,v])=>{const b=S.bud[c]?bmon(c,k):0;return`<div style="margin:10px 0"><div style="display:flex;justify-content:space-between"><span>${EC[c]||''} ${c}</span><span><b>${fmt(v)}</b> <span class="mute">${Math.round(v/s.exp*100)}%</span></span></div><div class="bar"><i class="${b&&v>b?'over':''}" style="width:${b?Math.min(100,v/b*100):v/s.exp*100}%"></i></div>${b?`<div class="mute">Budget ${bl(c)} · ${fmt(b)} this month · ${v>b?fmt(v-b)+' over':fmt(b-v)+' left'}</div>`:''}</div>`}).join(''):'<div class="empty">No expenses yet this month.</div>';
-return`<div class="card"><h2 style="margin:0 0 8px;font-size:18px">Six-month trend</h2><div class="scroll">${chart()}</div></div><div class="card"><h2 style="margin:0 0 4px;font-size:18px">Spending by category</h2>${cats}</div>`}
+return`${ovCard(k)}<div class="card"><h2 style="margin:0 0 8px;font-size:18px">Six-month trend</h2><div class="scroll">${chart()}</div></div><div class="card"><h2 style="margin:0 0 4px;font-size:18px">Spending by category</h2>${cats}</div>`}
 function budgetsOld(){return`<div class="card"><h2 style="margin:0 0 4px;font-size:18px">Monthly budgets</h2><div class="mute">Set a limit per category. Leave empty for none.</div>${Object.keys(EC).map(c=>`<label for="b_${c}">${EC[c]} ${c}${S.custom.e[c]?` <button class="del" style="font-size:13px" data-rc="${c}">remove</button>`:''}</label><input id="b_${c}" data-bud="${c}" type="number" min="0" inputmode="decimal" value="${S.bud[c]||''}" placeholder="No limit">`).join('')}</div>`}
 function goals(){const tot=S.tx.reduce((s,t)=>s+(t.t=='i'?t.a:-t.a),0);
 return`<div class="card"><h2 style="margin:0 0 4px;font-size:18px">Goals</h2><div class="mute">Progress is measured against your total balance of ${fmt(tot)}.</div>
@@ -279,6 +279,10 @@ document.addEventListener('click',e=>{const k=e.target.dataset&&e.target.dataset
 document.addEventListener('change',e=>{const t=e.target;
 if(t.dataset.v){V[t.dataset.v]=t.value;bRefAll()}
 if(t.dataset.o){const k=t.dataset.o;S.ob[k]=k=='a'?(+t.value>0?+t.value:0):t.value;save();if(k=='p')render();else bRefAll()}});
+
+function ovCard(k){const o=S.ob;if(!(o.a>0))return'';const f=k+'-01',t=k+'-'+String(dim(k)).padStart(2,'0'),lim=blimitO({a:o.a,p:o.p,r:{f:o.f,t:o.t}},f,t);if(!lim)return'';
+const sp=stats(k).exp,pc=Math.round(sp/lim*100),per=o.p=='d'?'/day':o.p=='y'?'/year':o.p=='r'?' for your custom range':'/month';
+return`<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>Overall budget</b><span class="${sp>lim?'neg':'pos'}"><b>${pc}%</b> used</span></div>${brow('Total spent',sp,lim)}<div class="mute">Limit for this month ${fmt(lim)} · set at ${fmt(o.a)}${per}</div></div>`}
 function render(){const k=ym(m);$('#ml').textContent=m.toLocaleString('en',{month:'long',year:'numeric'});
 const T={home:'Home',search:'Search',analysis:'Analysis',budgets:'Budgets',goals:'Goals',backup:'Backup'};
 $('#tabs').innerHTML=Object.keys(T).map(t=>`<button data-tab="${t}" class="${t==tab?'on':''}">${T[t]}</button>`).join('');
