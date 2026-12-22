@@ -92,7 +92,7 @@ const EC={Food:'🍽️',Transport:'🚌',Housing:'🏠',Bills:'💡',Health:'�
 const IC={Salary:'💼',Business:'📈',Gift:'🎁',Other:'💰'};
 const DK='ledger.v1';let S={tx:[],bud:{},goals:[],cur:'₹',custom:{e:{},i:{}}};
 try{const r=localStorage.getItem(DK);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
-S.custom=S.custom||{e:{},i:{}};S.bp=S.bp||{};S.br=S.br||{};Object.assign(EC,S.custom.e);Object.assign(IC,S.custom.i);
+S.custom=S.custom||{e:{},i:{}};S.bp=S.bp||{};S.br=S.br||{};S.ob=S.ob||{a:0,p:'m',f:'',t:''};Object.assign(EC,S.custom.e);Object.assign(IC,S.custom.i);
 let saveErr=false;const save=()=>{try{localStorage.setItem(DK,JSON.stringify(S));saveErr=false}catch(e){saveErr=true}};
 const $=s=>document.querySelector(s);
 let tab='home',type='e',m=new Date();m.setDate(1);
@@ -122,6 +122,7 @@ if(s.net<0)o.push(`You spent ${fmt(-s.net)} more than you earned. Pause non-esse
 const t=Object.entries(s.by).sort((a,b)=>b[1]-a[1])[0];
 if(t&&s.exp)o.push(`${t[0]} is your biggest spend at ${Math.round(t[1]/s.exp*100)}% of expenses.`);
 Object.keys(S.bud).forEach(c=>{const b=bmon(c,k),u=s.by[c]||0;if(b>0&&u>b)o.push(`${c} is ${fmt(u-b)} over budget.`);else if(b>0&&u>b*.85)o.push(`${c} has used ${Math.round(u/b*100)}% of its budget.`)});
+if(S.ob.a>0){const f=k+'-01',t=k+'-'+String(dim(k)).padStart(2,'0'),lim=blimitO({a:S.ob.a,p:S.ob.p,r:{f:S.ob.f,t:S.ob.t}},f,t);if(lim>0){if(s.exp>lim)o.push(`Overall spending is ${fmt(s.exp-lim)} over your overall budget for this month.`);else if(s.exp>lim*.85)o.push(`You have used ${Math.round(s.exp/lim*100)}% of your overall budget this month.`)}}
 if(p.exp&&s.exp>p.exp*1.15)o.push(`Spending is up ${Math.round((s.exp/p.exp-1)*100)}% from last month.`);
 if(p.exp&&s.exp<p.exp*.9)o.push(`Spending is down ${Math.round((1-s.exp/p.exp)*100)}% from last month. Keep it up.`);
 return o.slice(0,5)}
@@ -170,9 +171,9 @@ function restore(txt){let o;try{o=JSON.parse(txt)}catch(e){return'That is not a 
 const d=o&&o.app=='ledger'?o.data:null;if(!d||!Array.isArray(d.tx))return'That is not a Ledger backup.';
 const tx=d.tx.filter(t=>t&&isFinite(t.a)&&t.a>0&&(t.t=='e'||t.t=='i')&&typeof t.d=='string'&&/^\d{4}-\d{2}-\d{2}/.test(t.d)).map(t=>({id:t.id||Date.now()+Math.random(),t:t.t,a:+t.a,c:clean(t.c)||'Other',n:String(t.n||'').replace(/[<>]/g,'').slice(0,80),d:t.d.slice(0,10)}));
 const cu={e:{},i:{}};['e','i'].forEach(k=>{const s=(d.custom||{})[k]||{};Object.keys(s).forEach(c=>{const n=clean(c);if(n)cu[k][n]=String(s[c]).slice(0,4)})});
-const bud={},bp={},br={};Object.keys(d.bud||{}).forEach(c=>{const n=clean(c),v=+d.bud[c];if(n&&v>0){bud[n]=v;const q=(d.bp||{})[c],r0=(d.br||{})[c],ok=q=='r'&&r0&&/^\d{4}-\d{2}-\d{2}$/.test(r0.f)&&/^\d{4}-\d{2}-\d{2}$/.test(r0.t);if(ok)br[n]={f:r0.f,t:r0.t};bp[n]=ok?'r':(q=='d'||q=='y'?q:'m')}});
+const bud={},bp={},br={},ob0=d.ob||{},ob={a:+ob0.a>0?+ob0.a:0,p:['d','m','y','r'].includes(ob0.p)?ob0.p:'m',f:/^\d{4}-\d{2}-\d{2}$/.test(ob0.f)?ob0.f:'',t:/^\d{4}-\d{2}-\d{2}$/.test(ob0.t)?ob0.t:''};Object.keys(d.bud||{}).forEach(c=>{const n=clean(c),v=+d.bud[c];if(n&&v>0){bud[n]=v;const q=(d.bp||{})[c],r0=(d.br||{})[c],ok=q=='r'&&r0&&/^\d{4}-\d{2}-\d{2}$/.test(r0.f)&&/^\d{4}-\d{2}-\d{2}$/.test(r0.t);if(ok)br[n]={f:r0.f,t:r0.t};bp[n]=ok?'r':(q=='d'||q=='y'?q:'m')}});
 const goals=(d.goals||[]).filter(g=>g&&g.t>0).map(g=>({n:String(g.n||'Goal').replace(/[<>]/g,'').slice(0,40),t:+g.t}));
-S={tx,bud,goals,cur:String(d.cur||'\u20b9').slice(0,3),custom:cu,bp,br,lb:Date.now()};Object.assign(EC,cu.e);Object.assign(IC,cu.i);save();render();return'Restored '+tx.length+' entries.'}
+S={tx,bud,goals,cur:String(d.cur||'\u20b9').slice(0,3),custom:cu,bp,br,ob,lb:Date.now()};Object.assign(EC,cu.e);Object.assign(IC,cu.i);save();render();return'Restored '+tx.length+' entries.'}
 let rsArm=false;
 document.addEventListener('click',e=>{const id=e.target.id;
 if(id=='bdl'){const ok=dl('ledger-backup-'+new Date().toISOString().slice(0,10)+'.json',bjson(),'application/json');doneBackup(ok?'Backup file downloaded. If nothing appeared, use Copy backup text.':'Download is not available here. Use Copy backup text.')}
@@ -226,14 +227,58 @@ return brow('Range total',sp,a)+`<div class="mute">${n} days (about ${mo} months
 function bl(c){const p=S.bp[c]||'m';if(p=='r'){const r=S.br[c];return fmt(S.bud[c])+(r&&r.f&&r.t?' ('+fD(r.f)+' to '+fD(r.t)+')':' (custom range)')}return fmt(S.bud[c])+(p=='d'?'/day':p=='y'?'/year':'/month')}
 const ld=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 function brow(l,sp,lim){return`<div class="bar"><i class="${sp>lim?'over':''}" style="width:${Math.min(100,sp/lim*100)}%"></i></div><div class="mute">${l}: ${fmt(sp)} of ${fmt(lim)} · ${sp>lim?fmt(sp-lim)+' over':fmt(lim-sp)+' left'}</div>`}
-function bUse(c){const a=S.bud[c];if(!a)return'';const p=S.bp[c]||'m',now=new Date(),k=ym(m),ex=S.tx.filter(t=>t.t=='e'&&t.c==c);
+function bUseOld(c){const a=S.bud[c];if(!a)return'';const p=S.bp[c]||'m',now=new Date(),k=ym(m),ex=S.tx.filter(t=>t.t=='e'&&t.c==c);
 const sum=f=>ex.filter(t=>f(t.d)).reduce((s,t)=>s+t.a,0),mS=sum(d=>d.startsWith(k));
 if(p=='r')return rUse(c,ex,a);
 if(p=='d'){const today=ym(now)==k?brow('Today',sum(d=>d==ld(now)),a):'';return today+brow('This month',mS,a*dim(k))}
 if(p=='y')return brow('This year',sum(d=>d.startsWith(k.slice(0,4))),a)+brow('This month (1/12 share)',mS,a/12);
 return brow('This month',mS,a)}
 function bRef(c){const e=document.querySelector(`[data-bu="${CSS.escape(c)}"]`);if(e)e.innerHTML=bUse(c)}
-function budgets(){return`<div class="card"><h2 style="margin:0 0 4px;font-size:18px">Budgets</h2><div class="mute">Set a limit per category and choose how often it resets: daily, monthly or yearly.</div>${Object.keys(EC).map(c=>{const p=S.bp[c]||'m';return`<div style="margin-top:14px"><label for="b_${c}">${EC[c]} ${c}${S.custom.e[c]?` <button class="del" style="font-size:13px" data-rc="${c}">remove</button>`:''}</label><div style="display:grid;grid-template-columns:1fr 118px;gap:8px"><input id="b_${c}" data-bud="${c}" type="number" min="0" inputmode="decimal" value="${S.bud[c]||''}" placeholder="No limit"><select data-bp="${c}" aria-label="${c} budget period"><option value="d" ${p=='d'?'selected':''}>Per day</option><option value="m" ${p=='m'?'selected':''}>Per month</option><option value="y" ${p=='y'?'selected':''}>Per year</option><option value="r" ${p=='r'?'selected':''}>Custom range</option></select></div><div data-bd="${c}" style="display:${p=='r'?'grid':'none'};grid-template-columns:1fr 1fr;gap:8px"><div><label for="bf_${c}">From</label><input id="bf_${c}" type="date" data-bf="${c}" value="${(S.br[c]||{}).f||''}"></div><div><label for="bt_${c}">To</label><input id="bt_${c}" type="date" data-bt="${c}" value="${(S.br[c]||{}).t||''}"></div></div><div data-bu="${c}">${bUse(c)}</div></div>`}).join('')}</div>`}
+function budgetsCat(){return`<div class="card"><h2 style="margin:0 0 4px;font-size:18px">Budgets</h2><div class="mute">Set a limit per category and choose how often it resets: daily, monthly or yearly.</div>${Object.keys(EC).map(c=>{const p=S.bp[c]||'m';return`<div style="margin-top:14px"><label for="b_${c}">${EC[c]} ${c}${S.custom.e[c]?` <button class="del" style="font-size:13px" data-rc="${c}">remove</button>`:''}</label><div style="display:grid;grid-template-columns:1fr 118px;gap:8px"><input id="b_${c}" data-bud="${c}" type="number" min="0" inputmode="decimal" value="${S.bud[c]||''}" placeholder="No limit"><select data-bp="${c}" aria-label="${c} budget period"><option value="d" ${p=='d'?'selected':''}>Per day</option><option value="m" ${p=='m'?'selected':''}>Per month</option><option value="y" ${p=='y'?'selected':''}>Per year</option><option value="r" ${p=='r'?'selected':''}>Custom range</option></select></div><div data-bd="${c}" style="display:${p=='r'?'grid':'none'};grid-template-columns:1fr 1fr;gap:8px"><div><label for="bf_${c}">From</label><input id="bf_${c}" type="date" data-bf="${c}" value="${(S.br[c]||{}).f||''}"></div><div><label for="bt_${c}">To</label><input id="bt_${c}" type="date" data-bt="${c}" value="${(S.br[c]||{}).t||''}"></div></div><div data-bu="${c}">${bUse(c)}</div></div>`}).join('')}</div>`}
+
+const V={u:'m',d:'',mo:'',y:'',f:'',t:''};
+function blimitO(o,f,t){if(!o.a||!f||!t||t<f)return 0;let s=0,n=0,rn=null;const d=new Date(f+'T00:00'),e=new Date(t+'T00:00');
+if(o.p=='r'&&o.r&&o.r.f&&o.r.t&&o.r.t>=o.r.f)rn=Math.round((new Date(o.r.t+'T00:00')-new Date(o.r.f+'T00:00'))/864e5)+1;
+for(;d<=e&&n<4000;d.setDate(d.getDate()+1),n++){const k=ld(d);
+if(o.p=='d')s+=o.a;else if(o.p=='m')s+=o.a/dim(k.slice(0,7));
+else if(o.p=='y'){const y=d.getFullYear();s+=o.a/((y%4==0&&y%100!=0)||y%400==0?366:365)}
+else if(o.p=='r'&&rn&&k>=o.r.f&&k<=o.r.t)s+=o.a/rn}
+return s}
+function win(){const now=new Date();let f,t,l;
+if(V.u=='d'){f=t=V.d||ld(now);l=fD(f)}
+else if(V.u=='y'){const y=/^\d{4}$/.test(V.y)?V.y:String(m.getFullYear());f=y+'-01-01';t=y+'-12-31';l=y}
+else if(V.u=='c'){f=V.f;t=V.t;if(!f||!t||t<f)return null;l=fD(f)+' to '+fD(t)}
+else{const k=V.mo||ym(m);f=k+'-01';t=k+'-'+String(dim(k)).padStart(2,'0');l=new Date(k+'-01T00:00').toLocaleString('en',{month:'long',year:'numeric'})}
+return{f,t,l}}
+function rInfo(c){const n=rdays(c),r=S.br[c];if(!n)return'<div class="mute">'+(r&&r.f&&r.t&&r.t<r.f?'The end date is before the start date.':'Pick a from and to date for this budget.')+'</div>';
+const td=ld(new Date()),mo=Math.round(n/30.44*10)/10,yr=Math.round(n/365.25*100)/100,dd=x=>Math.round((new Date(x+'T00:00')-new Date(td+'T00:00'))/864e5);
+const st=td<r.f?'Starts in '+dd(r.f)+' days':td>r.t?'Range ended':dd(r.t)+' days left';
+return`<div class="mute">${n} days (about ${mo} months, ${yr} years) · ${fmt(S.bud[c]/n)} per day · ${st}</div>`}
+function bUse(c){const a=S.bud[c];if(!a)return'';const p=S.bp[c]||'m';if(p=='r'&&!rdays(c))return rInfo(c);
+const w=win();if(!w)return'<div class="mute">Pick the from and to dates above to see progress.</div>';
+const lim=blimitO({a,p,r:S.br[c]},w.f,w.t);if(!lim)return'<div class="mute">No budget applies to '+w.l+'.</div>';
+const sp=S.tx.filter(t=>t.t=='e'&&t.c==c&&t.d>=w.f&&t.d<=w.t).reduce((s,t)=>s+t.a,0);
+return brow(w.l,sp,lim)+(p=='r'?rInfo(c):'')}
+function oUse(){const o=S.ob;if(!(o.a>0))return'<div class="mute" style="margin-top:8px">Set a total limit for all expenses together.</div>';
+if(o.p=='r'&&!(o.f&&o.t&&o.t>=o.f))return'<div class="mute" style="margin-top:8px">Pick a from and to date for the overall budget.</div>';
+const w=win();if(!w)return'<div class="mute" style="margin-top:8px">Pick the from and to dates above to see progress.</div>';
+const lim=blimitO({a:o.a,p:o.p,r:{f:o.f,t:o.t}},w.f,w.t);if(!lim)return'<div class="mute" style="margin-top:8px">No overall budget applies to '+w.l+'.</div>';
+const sp=S.tx.filter(t=>t.t=='e'&&t.d>=w.f&&t.d<=w.t).reduce((s,t)=>s+t.a,0);return brow('All expenses · '+w.l,sp,lim)}
+function bRefAll(){document.querySelectorAll('[data-bu]').forEach(e=>e.innerHTML=bUse(e.dataset.bu));const o=$('#ovu');if(o)o.innerHTML=oUse()}
+function vCard(){const u=V.u,now=new Date();
+return`<div class="card"><h2 style="margin:0 0 4px;font-size:18px">Budget period to view</h2><div class="mute">Pick a day, month, year or custom range to see how every budget is doing.</div>
+<div class="seg" style="grid-template-columns:repeat(4,1fr);margin-top:10px">${[['d','Day'],['m','Month'],['y','Year'],['c','Range']].map(([k,l])=>`<button type="button" data-vu="${k}" class="${u==k?'on i':''}" style="padding:8px 2px">${l}</button>`).join('')}</div>
+${u=='d'?`<label for="vd">Date</label><input id="vd" type="date" data-v="d" value="${V.d||ld(now)}">`:u=='m'?`<label for="vm">Month</label><input id="vm" type="month" data-v="mo" value="${V.mo||ym(m)}">`:u=='y'?`<label for="vy">Year</label><input id="vy" type="number" min="2000" max="2100" data-v="y" value="${V.y||m.getFullYear()}">`:`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><label for="vf">From</label><input id="vf" type="date" data-v="f" value="${V.f}"></div><div><label for="vt">To</label><input id="vt" type="date" data-v="t" value="${V.t}"></div></div>`}</div>`}
+function oCard(){const o=S.ob,p=o.p;
+return`<div class="card"><h2 style="margin:0 0 4px;font-size:18px">Overall budget</h2><div class="mute">One total limit for all expenses together.</div>
+<div style="display:grid;grid-template-columns:1fr 118px;gap:8px;margin-top:8px"><input type="number" min="0" inputmode="decimal" data-o="a" aria-label="Overall budget amount" value="${o.a||''}" placeholder="No limit"><select data-o="p" aria-label="Overall budget period"><option value="d" ${p=='d'?'selected':''}>Per day</option><option value="m" ${p=='m'?'selected':''}>Per month</option><option value="y" ${p=='y'?'selected':''}>Per year</option><option value="r" ${p=='r'?'selected':''}>Custom range</option></select></div>
+${p=='r'?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><label for="of">From</label><input id="of" type="date" data-o="f" value="${o.f||''}"></div><div><label for="ot">To</label><input id="ot" type="date" data-o="t" value="${o.t||''}"></div></div>`:''}
+<div id="ovu">${oUse()}</div></div>`}
+function budgets(){return vCard()+oCard()+budgetsCat()}
+document.addEventListener('click',e=>{const k=e.target.dataset&&e.target.dataset.vu;if(k){V.u=k;render()}});
+document.addEventListener('change',e=>{const t=e.target;
+if(t.dataset.v){V[t.dataset.v]=t.value;bRefAll()}
+if(t.dataset.o){const k=t.dataset.o;S.ob[k]=k=='a'?(+t.value>0?+t.value:0):t.value;save();if(k=='p')render();else bRefAll()}});
 function render(){const k=ym(m);$('#ml').textContent=m.toLocaleString('en',{month:'long',year:'numeric'});
 const T={home:'Home',search:'Search',analysis:'Analysis',budgets:'Budgets',goals:'Goals',backup:'Backup'};
 $('#tabs').innerHTML=Object.keys(T).map(t=>`<button data-tab="${t}" class="${t==tab?'on':''}">${T[t]}</button>`).join('');
