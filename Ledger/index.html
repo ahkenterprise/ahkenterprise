@@ -6,9 +6,6 @@
 <meta name="claude:search" content="A personal finance tracker. Add daily income and expenses by category, see monthly analysis, a financial health rating out of 100, savings rate growth, budgets and goal progress. Works offline in the browser. Similar to a budget planner or expense manager.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1f6b55">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Ledger">
@@ -94,11 +91,21 @@ svg{display:block;width:100%;height:auto}
 <button class="go" id="icl">Got it</button></dialog>
 <div id="lock" hidden><div class="lk"><h1>Ledger</h1><p class="mute">Enter your PIN to open</p><input id="lpin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" aria-label="PIN"><button class="go" id="lgo">Unlock</button><div class="mute" id="lmsg" role="alert" style="margin-top:10px"></div></div></div>
 <script>
+var LEDGER_VER='v15';
+window.addEventListener('error',function(e){if(window.__ok)return;var v=document.getElementById('v');if(!v)return;var raw='';try{raw=localStorage.getItem('ledger.v1')||''}catch(x){}
+v.innerHTML='<div class="card"><h2 style="margin:0 0 6px">Ledger could not start</h2><p class="mute">'+String(e.message||'Unknown error').replace(/</g,'&lt;')+' (line '+(e.lineno||'?')+', app '+LEDGER_VER+')</p><p class="mute">Your entries are safe until you reset. Copy the text below to keep a copy, then tap Reset.</p><textarea readonly rows="4" style="width:100%">'+raw.replace(/</g,'&lt;')+'</textarea><button class="go" id="fixreset">Reset app on this device</button></div>'});
+document.addEventListener('click',function(e){if(e.target.id!='fixreset')return;try{localStorage.removeItem('ledger.v1')}catch(x){}
+try{navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister()})})}catch(x){}
+try{caches.keys().then(function(k){k.forEach(function(n){caches.delete(n)})})}catch(x){}
+setTimeout(function(){location.reload()},400)});
+</script>
+<script>
 const EC={Food:'🍽️',Transport:'🚌',Housing:'🏠',Bills:'💡',Health:'💊',Shopping:'🛍️',Fun:'🎬',Education:'📚',Other:'🧾'};
 const IC={Salary:'💼',Business:'📈',Gift:'🎁',Other:'💰'};
 const DK='ledger.v1';let S={tx:[],bud:{},goals:[],cur:'₹',custom:{e:{},i:{}}};
 try{const r=localStorage.getItem(DK);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
-S.custom=S.custom||{e:{},i:{}};S.bp=S.bp||{};S.br=S.br||{};S.rec=S.rec||[];S.pin=S.pin||'';S.ob=S.ob||{a:0,p:'m',f:'',t:''};Object.assign(EC,S.custom.e);Object.assign(IC,S.custom.i);
+S.custom=S.custom||{e:{},i:{}};S.bp=S.bp||{};S.br=S.br||{};S.rec=S.rec||[];S.pin=S.pin||'';S.ob=S.ob||{a:0,p:'m',f:'',t:''};S.tx=Array.isArray(S.tx)?S.tx.filter(t=>t&&typeof t.d=='string'&&isFinite(t.a)):[];if(!Array.isArray(S.goals))S.goals=[];if(!Array.isArray(S.rec))S.rec=[];if(!S.bud||typeof S.bud!='object')S.bud={};if(!S.bp||typeof S.bp!='object')S.bp={};if(!S.br||typeof S.br!='object')S.br={};S.custom.e=S.custom.e||{};S.custom.i=S.custom.i||{};
+Object.assign(EC,S.custom.e);Object.assign(IC,S.custom.i);
 let saveErr=false;const save=()=>{try{localStorage.setItem(DK,JSON.stringify(S));saveErr=false}catch(e){saveErr=true}};
 const $=s=>document.querySelector(s);
 let tab='home',type='e',m=new Date();m.setDate(1);
@@ -468,8 +475,7 @@ $('#save').onclick=()=>{const a=+$('#amt').value;if(!(a>0)){$('#amt').focus();re
 let c=$('#cat').value;if(c=='__new'){c=$('#ncn').value.replace(/[<>&"']/g,'').trim().slice(0,20);if(!c){$('#ncn').focus();return}const em=$('#nce').value.trim()||'🏷️';(type=='e'?EC:IC)[c]=em;S.custom[type][c]=em}
 const nt={id:editId||Date.now(),t:type,a,c,n:$('#note').value.trim(),d:$('#dt').value||new Date().toISOString().slice(0,10)};if(editId){const ix=S.tx.findIndex(x=>x.id==editId);if(ix>=0)S.tx[ix]=nt;else S.tx.push(nt)}else S.tx.push(nt);const wasE=editId;editId=null;if(!wasE&&$('#rpt').value)S.rec.push({id:Date.now(),t:nt.t,a:nt.a,c:nt.c,n:nt.n,fq:$('#rpt').value,start:nt.d,last:nt.d});runRec();save();$('#dlg').close();
 const d=new Date($('#dt').value||Date.now());m=new Date(d.getFullYear(),d.getMonth(),1);render()};
-render();
-if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+render();window.__ok=true;
 </script>
 </body>
 </html>
