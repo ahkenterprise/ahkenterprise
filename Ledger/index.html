@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Ledger – Daily Money Tracker</title>
+<title>Ledger Me – Daily Money Tracker</title>
 <meta name="claude:search" content="A personal finance tracker. Add daily income and expenses by category, see monthly analysis, a financial health rating out of 100, savings rate growth, budgets and goal progress. Works offline in the browser. Similar to a budget planner or expense manager.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1f6b55">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Ledger">
+<meta name="apple-mobile-web-app-title" content="Ledger Me">
 <style>
 :root{--bg:#f6f4ef;--card:#fffefb;--ink:#1c2b27;--mute:#6b7a75;--line:#e4e0d6;--g:#1f6b55;--gl:#dcefe7;--r:#b4452f;--rl:#f6e1db;--a:#c8962e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14201d;--card:#1b2a26;--ink:#eaf1ee;--mute:#93a59f;--line:#2a3b36;--g:#5cc4a1;--gl:#21392f;--r:#e07a64;--rl:#3a2723;--a:#e0b050}}
@@ -65,7 +65,7 @@ svg{display:block;width:100%;height:auto}
 </head>
 <body>
 <div class="wrap">
-<header><h1>Ledger</h1>
+<header><h1>Ledger Me</h1>
 <div class="mon"><button class="ic" id="pv" aria-label="Previous month">‹</button><b id="ml" style="min-width:110px;text-align:center"></b><button class="ic" id="nx" aria-label="Next month">›</button><button class="ic" id="th" aria-label="Toggle theme">◐</button><button class="ic" id="ins" aria-label="Install app on your phone">⬇</button></div></header>
 <nav class="tabs" id="tabs"></nav>
 <main id="v"></main>
@@ -89,17 +89,17 @@ svg{display:block;width:100%;height:auto}
 <button type="button" class="sm" id="edel" hidden style="width:100%;margin-top:8px;color:var(--r)">Delete entry</button>
 <button class="sm" id="cx" style="width:100%;margin-top:8px">Cancel</button>
 </form></dialog>
-<dialog id="idlg"><h2 style="margin:0 0 8px;font-size:20px">Install Ledger</h2>
+<dialog id="idlg"><h2 style="margin:0 0 8px;font-size:20px">Install Ledger Me</h2>
 <p class="mute" style="margin:0 0 10px">Add it to your home screen to open it like a normal app.</p>
 <div class="tip"><b>iPhone / iPad (Safari)</b><br>Tap the Share icon, then <b>Add to Home Screen</b>, then <b>Add</b>.</div>
 <div class="tip"><b>Android (Chrome)</b><br>Tap the ⋮ menu, then <b>Install app</b> or <b>Add to Home screen</b>.</div>
 <p class="mute">Tip: open this page in Safari or Chrome itself, not inside another app's browser. Your data stays on this device.</p>
 <button class="go" id="icl">Got it</button></dialog>
-<div id="lock" hidden><div class="lk"><h1>Ledger</h1><p class="mute">Enter your PIN to open</p><input id="lpin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" aria-label="PIN"><button class="go" id="lgo">Unlock</button><div class="mute" id="lmsg" role="alert" style="margin-top:10px"></div></div></div>
+<div id="lock" hidden><div class="lk"><h1>Ledger Me</h1><p class="mute">Enter your PIN to open</p><input id="lpin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" aria-label="PIN"><button class="go" id="lgo">Unlock</button><div class="mute" id="lmsg" role="alert" style="margin-top:10px"></div></div></div>
 <script>
-var LEDGER_VER='v17';
+var LEDGER_VER='v19';
 window.addEventListener('error',function(e){if(window.__ok)return;var v=document.getElementById('v');if(!v)return;var raw='';try{raw=localStorage.getItem('ledger.v1')||''}catch(x){}
-v.innerHTML='<div class="card"><h2 style="margin:0 0 6px">Ledger could not start</h2><p class="mute">'+String(e.message||'Unknown error').replace(/</g,'&lt;')+' (line '+(e.lineno||'?')+', app '+LEDGER_VER+')</p><p class="mute">Your entries are safe until you reset. Copy the text below to keep a copy, then tap Reset.</p><textarea readonly rows="4" style="width:100%">'+raw.replace(/</g,'&lt;')+'</textarea><button class="go" id="fixreset">Reset app on this device</button></div>'});
+v.innerHTML='<div class="card"><h2 style="margin:0 0 6px">Ledger Me could not start</h2><p class="mute">'+String(e.message||'Unknown error').replace(/</g,'&lt;')+' (line '+(e.lineno||'?')+', app '+LEDGER_VER+')</p><p class="mute">Your entries are safe until you reset. Copy the text below to keep a copy, then tap Reset.</p><textarea readonly rows="4" style="width:100%">'+raw.replace(/</g,'&lt;')+'</textarea><button class="go" id="fixreset">Reset app on this device</button></div>'});
 document.addEventListener('click',function(e){if(e.target.id!='fixreset')return;try{localStorage.removeItem('ledger.v1')}catch(x){}
 try{navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister()})})}catch(x){}
 try{caches.keys().then(function(k){k.forEach(function(n){caches.delete(n)})})}catch(x){}
@@ -187,7 +187,7 @@ function doneBackup(t){S.lb=Date.now();save();render();bmsg(t)}
 function dl(name,text,type){try{const b=new Blob([text],{type}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);return true}catch(e){return false}}
 const bjson=()=>JSON.stringify({app:'ledger',v:1,at:Date.now(),data:Object.assign({},S,{pin:'',sync:null})});
 function restore(txt){let o;try{o=JSON.parse(txt)}catch(e){return'That is not a valid backup.'}
-const d=o&&o.app=='ledger'?o.data:null;if(!d||!Array.isArray(d.tx))return'That is not a Ledger backup.';
+const d=o&&o.app=='ledger'?o.data:null;if(!d||!Array.isArray(d.tx))return'That is not a Ledger Me backup.';
 const tx=d.tx.filter(t=>t&&isFinite(t.a)&&t.a>0&&(t.t=='e'||t.t=='i'||t.t=='t'||t.t=='p')&&typeof t.d=='string'&&/^\d{4}-\d{2}-\d{2}/.test(t.d)).map(t=>({id:t.id||Date.now()+Math.random(),t:t.t,a:+t.a,c:clean(t.c)||'Other',n:String(t.n||'').replace(/[<>]/g,'').slice(0,80),d:t.d.slice(0,10),ac:t.ac?String(t.ac).slice(0,24):undefined,to:t.to?String(t.to).slice(0,24):undefined,u:+t.u||0,lid:t.lid?String(t.lid).slice(0,30):undefined}));
 const cu={e:{},i:{}};['e','i'].forEach(k=>{const s=(d.custom||{})[k]||{};Object.keys(s).forEach(c=>{const n=clean(c);if(n)cu[k][n]=String(s[c]).slice(0,4)})});
 const bud={},bp={},br={},ob0=d.ob||{},ob={a:+ob0.a>0?+ob0.a:0,p:['d','m','y','r'].includes(ob0.p)?ob0.p:'m',pd:!!ob0.pd,f:/^\d{4}-\d{2}-\d{2}$/.test(ob0.f)?ob0.f:'',t:/^\d{4}-\d{2}-\d{2}$/.test(ob0.t)?ob0.t:''};Object.keys(d.bud||{}).forEach(c=>{const n=clean(c),v=+d.bud[c];if(n&&v>0){bud[n]=v;const q=(d.bp||{})[c],r0=(d.br||{})[c],ok=r0&&/^\d{4}-\d{2}-\d{2}$/.test(r0.f)&&/^\d{4}-\d{2}-\d{2}$/.test(r0.t);if(ok)br[n]={f:r0.f,t:r0.t,pd:!!r0.pd};bp[n]=(q=='d'||q=='y'||q=='r')?q:'m'}});
@@ -462,7 +462,7 @@ $('#amt').addEventListener('input',()=>{const raw=$('#amt').value.replace(/[\s,=
 $('#amtres').textContent=raw?(isNaN(v)?'Check the numbers':(op?raw.replace(/[+\-*\/×÷.]+$/,'').replace(/([+*\/×÷-])/g,' $1 ')+' = '+S.cur+v.toLocaleString(undefined,{maximumFractionDigits:2}):'')):'';
 $('#splw').hidden=!(!editId&&/^[0-9.]+(\+[0-9.]+)+$/.test(raw))});
 function accounts(){return`<div class="card"><h2 style="margin:0 0 4px;font-size:18px">Accounts</h2><div class="mute">Cash, bank, card and more. Balance = opening balance + income − expenses ± transfers.</div>${S.acc.map(a=>`<div class="item"><div class="dot">${/card/i.test(a.name)?'💳':/cash/i.test(a.name)?'💵':'🏦'}</div><div class="t"><div>${esc(a.name)}</div><div class="mute">Opening <input type="number" inputmode="decimal" data-ao="${a.id}" value="${a.open||''}" placeholder="0" aria-label="${esc(a.name)} opening balance" style="width:110px;display:inline-block;padding:4px 8px"></div></div><b class="${accBal(a.id)<0?'neg':'pos'}">${fmt(accBal(a.id))}</b><button class="del" data-adel="${a.id}" aria-label="Remove ${esc(a.name)}">×</button></div>`).join('')}<div class="item" style="font-weight:600"><div class="t">Total</div><b>${fmt(S.acc.reduce((s,a)=>s+accBal(a.id),0))}</b></div><div class="mute" id="amsg" role="status"></div><label for="an">Add account</label><input id="an" maxlength="20" placeholder="e.g. Savings"><button class="go" id="aadd">Add account</button></div>
-<div class="card"><h2 style="margin:0 0 4px;font-size:18px">Transfer between accounts</h2>${S.acc.length<2?'<div class="mute">Add a second account to transfer money.</div>':`<label for="tf">From</label><select id="tf">${accOpts(0)}</select><label for="tt">To</label><select id="tt">${accOpts(1)}</select><label for="ta">Amount</label><input id="ta" inputmode="decimal" placeholder="e.g. 500"><button class="go" id="tgo">Transfer</button><div class="mute" id="tmsg" role="status" style="margin-top:8px"></div>`}</div>`}
+<div class="card"><h2 style="margin:0 0 4px;font-size:18px">Transfer between accounts</h2>${S.acc.length<2?'<div class="mute">Add a second account to transfer money.</div>':`<label for="tf">From</label><select id="tf">${accOpts(0)}</select><label for="tt">To</label><select id="tt">${accOpts(1)}</select><label for="ta">Amount</label>${calcField('ta','e.g. 500','Transfer amount')}<button class="go" id="tgo">Transfer</button><div class="mute" id="tmsg" role="status" style="margin-top:8px"></div>`}</div>`}
 function list(a,lim){if(!a.length)return'<div class="empty">No entries here yet.<br>Tap “+ Add” to record one.</div>';
 return a.sort((x,y)=>y.d.localeCompare(x.d)||String(y.id).localeCompare(String(x.id))).slice(0,lim||999).map(t=>{const P=t.t=='p',T=t.t=='t'||P,an=accName(accOf(t));
 return`<div class="item"><div class="dot">${P?'🏦':T?'🔁':(t.t=='e'?EC:IC)[t.c]||'🧾'}</div><div class="t"><div>${esc(P?liaName(t.lid)+' payment':T?an+' → '+accName(t.to):(t.n||t.c))}</div><div class="mute">${P?'Liability payment':T?'Transfer':esc(t.c)} · ${t.d.slice(5)}${S.acc.length>1&&(!T||P)?' · '+esc(an):''}</div></div><b class="${T?'':t.t=='e'?'neg':'pos'}">${P?'−':T?'':t.t=='e'?'−':'+'}${fmt(t.a)}</b><button class="del" ${T?`data-tdel="${t.id}" aria-label="Delete transfer">×`:`data-edit="${t.id}" aria-label="Edit or delete entry">✎`}</button></div>`}).join('')}
@@ -522,7 +522,7 @@ if(d.tdel){if(tArm!=d.tdel){tArm=d.tdel;t.textContent='Sure?';return}tArm=null;S
 if(d.adel){const a=S.acc.find(x=>x.id==d.adel),m=$('#amsg');if(S.acc.length<2){m.textContent='Keep at least one account.';return}
 if(S.tx.some(x=>accOf(x)==a.id||x.to==a.id)){m.textContent='Move or delete the entries in '+a.name+' first.';return}S.acc=S.acc.filter(x=>x.id!=a.id);save();render()}
 if(id=='aadd'){const n=$('#an').value.replace(/[<>&"']/g,'').trim().slice(0,20);if(n){S.acc.push({id:'a'+Date.now(),name:n,open:0});save();render()}}
-if(id=='tgo'){const a=calc($('#ta').value),f=$('#tf').value,to=$('#tt').value,m=$('#tmsg');if(!(a>0)){m.textContent='Enter an amount.';return}if(f==to){m.textContent='Choose two different accounts.';return}
+if(id=='tgo'){const a=calcT($('#ta').value),f=$('#tf').value,to=$('#tt').value,m=$('#tmsg');if(!(a>0)){m.textContent='Enter an amount.';return}if(f==to){m.textContent='Choose two different accounts.';return}
 S.tx.push({id:Date.now(),t:'t',a,c:'Transfer',n:'',d:ld(new Date()),ac:f,to,u:Date.now()});save();render()}
 if(id=='ssync'){const url=$('#sdb').value.trim(),pass=$('#spp').value;if(!/^(https:\/\/|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?)[^\s]*$/.test(url)){smsg('Enter the https database address.');return}if(pass.length<8){smsg('The passphrase needs 8 or more characters.');return}
 S.sync={url,pass,last:(S.sync||{}).last};save();smsg('Syncing…');await syncNow(false)}});
@@ -530,7 +530,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncNow(tr
 setTimeout(()=>syncNow(true),1500);
 
 const FILEMODE=/^(file|content):/.test(location.protocol);
-const fileTip=()=>FILEMODE?`<div class="tip" style="border-color:var(--r)"><b>Open Ledger from its website address.</b> You opened it from a file on your phone, so the browser may not keep your data. Open your https link in Chrome and use Add to Home screen.</div>`:'';
+const fileTip=()=>FILEMODE?`<div class="tip" style="border-color:var(--r)"><b>Open Ledger Me from its website address.</b> You opened it from a file on your phone, so the browser may not keep your data. Open your https link in Chrome and use Add to Home screen.</div>`:'';
 function nudge(){return fileTip()+(RECOVERED?`<div class="tip"><b>Your data was restored</b> from the backup copy stored in this browser.</div>`:'')+nudgeOld()}
 document.addEventListener('pointerdown',e=>{if(e.target.dataset&&e.target.dataset.op)e.preventDefault()});
 document.addEventListener('click',e=>{const o=e.target.dataset&&e.target.dataset.op;if(!o)return;const f=$('#amt');
@@ -542,8 +542,8 @@ async function idbGet(){try{const d=await idb();return await new Promise(r=>{con
 function autoBackup(force){if(!S.ab||!S.tx.length)return;const td=ld(new Date());if(!force&&S.lastAB==td)return;
 if(dl('ledger-auto-backup-'+td+'.json',bjson(),'application/json')){S.lastAB=td;try{localStorage.setItem(DK,JSON.stringify(S))}catch(e){}}}
 function persistCard(){setTimeout(()=>{const e=$('#pst');if(!e)return;
-if(navigator.storage&&navigator.storage.persisted)navigator.storage.persisted().then(p=>{e.textContent=p?'Protected: the browser will not clear Ledger’s data automatically.':'Not protected yet: the browser may clear data when the phone is low on space. Install the app to the home screen and keep daily backups.'});else e.textContent='This browser cannot report storage protection.'},80);
-return`${fileTip()}<div class="card"><h2 style="margin:0 0 4px;font-size:18px">Keep your data safe</h2><div class="mute">Ledger saves on this phone in two places inside the browser. Clearing browser data or uninstalling the app erases both, so keep an outside copy too.</div><div class="mute" id="pst" style="margin:8px 0">Checking…</div><label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="abk" style="width:auto" ${S.ab?'checked':''}> Save a backup file to my phone once a day</label><div class="mute">${S.lastAB?'Last automatic backup: '+S.lastAB+'. ':''}Files go to your Downloads folder. After a reinstall, use Restore below. Turning on Sync below also keeps an encrypted copy online.</div></div>`}
+if(navigator.storage&&navigator.storage.persisted)navigator.storage.persisted().then(p=>{e.textContent=p?'Protected: the browser will not clear Ledger Me’s data automatically.':'Not protected yet: the browser may clear data when the phone is low on space. Install the app to the home screen and keep daily backups.'});else e.textContent='This browser cannot report storage protection.'},80);
+return`${fileTip()}<div class="card"><h2 style="margin:0 0 4px;font-size:18px">Keep your data safe</h2><div class="mute">Ledger Me saves on this phone in two places inside the browser. Clearing browser data or uninstalling the app erases both, so keep an outside copy too.</div><div class="mute" id="pst" style="margin:8px 0">Checking…</div><label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="abk" style="width:auto" ${S.ab?'checked':''}> Save a backup file to my phone once a day</label><div class="mute">${S.lastAB?'Last automatic backup: '+S.lastAB+'. ':''}Files go to your Downloads folder. After a reinstall, use Restore below. Turning on Sync below also keeps an encrypted copy online.</div></div>`}
 function backup(){return backupOld()+persistCard()+impCard()+syncCard()+secCard()}
 document.addEventListener('change',e=>{if(e.target.id=='abk'){S.ab=e.target.checked;save();if(S.ab)autoBackup(true)}});
 const catSum=c=>{const e=ent(c);return e.a>0?fmt(e.a)+'/'+(e.p=='d'?'day':e.p=='m'?'month':'year'):'No limit'};
@@ -573,9 +573,9 @@ return`<details class="cat" data-cat="L:${L.id}" ${OPENC==='L:'+L.id?'open':''}>
 ${L.rate>0||L.emi>0?`<div class="mute">${L.rate>0?L.rate+'% a year':''}${L.rate>0&&L.emi>0?' · ':''}${L.emi>0?fmt(L.emi)+' a month':''}</div>`:''}
 ${nd?`<div class="mute">Next due ${fD(ld(nd))}</div>`:''}
 ${ml===Infinity?'<div class="mute neg">The monthly payment does not cover the interest.</div>':ml?`<div class="mute">About ${ml} month${ml>1?'s':''} left at this payment</div>`:''}
-<label>Record a payment</label><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input id="lp_${L.id}" inputmode="decimal" placeholder="Amount, e.g. 5000" aria-label="Payment amount"><select id="la_${L.id}" aria-label="Pay from account">${accOpts(0)}</select></div><input id="ld_${L.id}" type="date" value="${ld(new Date())}" aria-label="Payment date" style="margin-top:8px"><button class="go" data-lpay="${L.id}">Record payment</button><div class="mute" id="lm_${L.id}" role="status"></div>
+<label>Record a payment</label>${calcField('lp_'+L.id,'Amount, e.g. 5000','Payment amount')}<select id="la_${L.id}" aria-label="Pay from account" style="margin-top:8px">${accOpts(0)}</select><input id="ld_${L.id}" type="date" value="${ld(new Date())}" aria-label="Payment date" style="margin-top:8px"><button class="go" data-lpay="${L.id}">Record payment</button><div class="mute" id="lm_${L.id}" role="status"></div>
 ${pays.length?'<div class="mute" style="margin-top:8px">Recent payments</div>'+pays.map(t=>`<div class="item" style="padding:6px 0"><div class="t">${fD(t.d)} · ${esc(accName(accOf(t)))}</div><b>${fmt(t.a)}</b><button class="del" data-tdel="${t.id}" aria-label="Delete payment">×</button></div>`).join(''):''}
-<label>Add to amount owed (interest, charges, new borrowing)</label><div style="display:grid;grid-template-columns:1fr auto;gap:8px"><input id="lx_${L.id}" inputmode="decimal" placeholder="Amount" aria-label="Amount to add"><button class="sm" data-ladd="${L.id}">Add</button></div>
+<label>Add to amount owed (interest, charges, new borrowing)</label>${calcField('lx_'+L.id,'Amount','Amount to add')}<button class="sm" data-ladd="${L.id}" style="width:100%;margin-top:8px">Add to amount owed</button>
 <label>Details</label><input data-li="${L.id}" data-lf="name" value="${esc(L.name)}" aria-label="Name" maxlength="40">
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 8px"><div><label>Type</label><select data-li="${L.id}" data-lf="kind">${Object.keys(LK).map(x=>`<option value="${x}" ${x==L.kind?'selected':''}>${LK[x][1]}</option>`).join('')}</select></div><div><label>Total amount</label><input type="number" inputmode="decimal" data-li="${L.id}" data-lf="amt" value="${L.amt}"></div><div><label>Interest % a year</label><input type="number" inputmode="decimal" data-li="${L.id}" data-lf="rate" value="${L.rate||''}"></div><div><label>Monthly payment</label><input type="number" inputmode="decimal" data-li="${L.id}" data-lf="emi" value="${L.emi||''}"></div><div><label>Due day of month</label><input type="number" min="1" max="31" data-li="${L.id}" data-lf="due" value="${L.due||''}"></div></div>
 <button class="sm" style="width:100%;margin-top:10px;color:var(--r)" data-lrm="${L.id}">Delete this liability</button></div></details>`}
@@ -583,19 +583,29 @@ function liabilities(){const out=S.lia.reduce((s,L)=>s+liaOut(L),0),emi=S.lia.fi
 return`<div class="row3"><div class="card"><span class="mute">You owe</span><b class="neg">${fmt(out)}</b></div><div class="card"><span class="mute">Monthly dues</span><b>${fmt(emi)}</b></div><div class="card"><span class="mute">Net worth</span><b class="${nw<0?'neg':'pos'}">${fmt(nw)}</b></div></div>
 <div class="card"><div class="mute">Net worth = money in your accounts (${fmt(assets)}) minus what you owe. Payments come out of the account you choose. Interest is not added automatically: use “Add to amount owed” to match your statement.</div></div>
 <div class="card">${S.lia.length?S.lia.map(liaRow).join(''):'<div class="empty">No liabilities yet. Add a loan, credit card or money you borrowed below.</div>'}</div>
-<div class="card"><h2 style="margin:0 0 4px;font-size:18px">Add a liability</h2><label for="ln">Name</label><input id="ln" maxlength="40" placeholder="e.g. Home loan, credit card"><label for="lk">Type</label><select id="lk">${Object.keys(LK).map(x=>`<option value="${x}">${LK[x][1]}</option>`).join('')}</select><label for="lamt">Amount you owe now</label><input id="lamt" inputmode="decimal" placeholder="e.g. 250000">
+<div class="card"><h2 style="margin:0 0 4px;font-size:18px">Add a liability</h2><label for="ln">Name</label><input id="ln" maxlength="40" placeholder="e.g. Home loan, credit card"><label for="lk">Type</label><select id="lk">${Object.keys(LK).map(x=>`<option value="${x}">${LK[x][1]}</option>`).join('')}</select><label for="lamt">Amount you owe now</label>${calcField('lamt','e.g. 250000+50000','Amount you owe now')}
 <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 8px"><div><label for="lr">Interest %</label><input id="lr" type="number" inputmode="decimal" placeholder="optional"></div><div><label for="le">Monthly pay</label><input id="le" type="number" inputmode="decimal" placeholder="optional"></div><div><label for="lu">Due day</label><input id="lu" type="number" min="1" max="31" placeholder="1-31"></div></div><button class="go" id="ladd">Add liability</button><div class="mute" id="lmsg" role="status" style="margin-top:8px"></div></div>`}
 document.addEventListener('click',e=>{const t=e.target,d=t.dataset||{},id=t.id;
-if(id=='ladd'){const n=$('#ln').value.replace(/[<>&"']/g,'').trim().slice(0,40),a=calc($('#lamt').value),m=$('#lmsg');if(!n){m.textContent='Enter a name.';return}if(!(a>0)){m.textContent='Enter the amount you owe.';return}
+if(id=='ladd'){const n=$('#ln').value.replace(/[<>&"']/g,'').trim().slice(0,40),a=calcT($('#lamt').value),m=$('#lmsg');if(!n){m.textContent='Enter a name.';return}if(!(a>0)){m.textContent='Enter the amount you owe.';return}
 S.lia.push({id:'l'+Date.now(),name:n,kind:$('#lk').value,amt:a,rate:Math.max(0,+$('#lr').value||0),emi:Math.max(0,+$('#le').value||0),due:Math.min(31,Math.max(0,Math.floor(+$('#lu').value||0)))});save();render()}
-if(d.lpay){const L=S.lia.find(x=>x.id==d.lpay),a=calc($('#lp_'+d.lpay).value),m=$('#lm_'+d.lpay);if(!(a>0)){m.textContent='Enter the payment amount.';return}
+if(d.lpay){const L=S.lia.find(x=>x.id==d.lpay),a=calcT($('#lp_'+d.lpay).value),m=$('#lm_'+d.lpay);if(!(a>0)){m.textContent='Enter the payment amount.';return}
 S.tx.push({id:Date.now(),t:'p',a,c:'Liability payment',n:'',d:$('#ld_'+d.lpay).value||ld(new Date()),ac:$('#la_'+d.lpay).value,lid:L.id,u:Date.now()});OPENC='L:'+L.id;save();render()}
-if(d.ladd){const L=S.lia.find(x=>x.id==d.ladd),a=calc($('#lx_'+d.ladd).value);if(L&&a>0){L.amt=Math.round((L.amt+a)*100)/100;OPENC='L:'+L.id;save();render()}}
+if(d.ladd){const L=S.lia.find(x=>x.id==d.ladd),a=calcT($('#lx_'+d.ladd).value);if(L&&a>0){L.amt=Math.round((L.amt+a)*100)/100;OPENC='L:'+L.id;save();render()}}
 if(d.lrm){if(tArm!=='lrm'+d.lrm){tArm='lrm'+d.lrm;t.textContent='Tap again to delete it and its payments';return}tArm=null;
 S.tx.filter(x=>x.t=='p'&&x.lid==d.lrm).forEach(x=>S.del.push(String(x.id)));S.tx=S.tx.filter(x=>!(x.t=='p'&&x.lid==d.lrm));S.lia=S.lia.filter(x=>x.id!=d.lrm);save();render()}});
 document.addEventListener('change',e=>{const t=e.target,d=t.dataset||{};if(!d.li)return;const L=S.lia.find(x=>x.id==d.li);if(!L)return;const f=d.lf;
 if(f=='name')L.name=t.value.replace(/[<>&"']/g,'').trim().slice(0,40)||L.name;else if(f=='kind')L.kind=t.value;else if(f=='due')L.due=Math.min(31,Math.max(0,Math.floor(+t.value||0)));else L[f]=Math.max(0,+t.value||0);
 OPENC='L:'+L.id;save();const y=scrollY;render();scrollTo(0,y)});
+
+const calcT=s=>calc(String(s).replace(/[\s,=]/g,'').replace(/[+\-*\/×÷.]+$/,''));
+function tapeTxt(raw){raw=String(raw).replace(/[\s,=]/g,'');if(!raw)return'';const r2=raw.replace(/[+\-*\/×÷.]+$/,''),v=calc(r2);if(isNaN(v))return'Check the numbers';
+return /[+*\/×÷()]|.-/.test(raw)?r2.replace(/([+*\/×÷-])/g,' $1 ')+' = '+S.cur+v.toLocaleString(undefined,{maximumFractionDigits:2}):''}
+function calcField(id,ph,aria){return`<input id="${id}" data-calc="1" inputmode="decimal" autocomplete="off" placeholder="${ph}" aria-label="${aria}"><div class="ops"><button type="button" class="sm" data-opt="${id}" data-opv="+" aria-label="Plus">+</button><button type="button" class="sm" data-opt="${id}" data-opv="-" aria-label="Minus">−</button><button type="button" class="sm" data-opt="${id}" data-opv="×" aria-label="Times">×</button><button type="button" class="sm" data-opt="${id}" data-opv="÷" aria-label="Divide">÷</button><button type="button" class="sm" data-opt="${id}" data-opv="C" aria-label="Clear amount">C</button></div><div class="mute" id="${id}_r" role="status" style="margin-top:4px"></div>`}
+document.addEventListener('pointerdown',e=>{if(e.target.dataset&&e.target.dataset.opt)e.preventDefault()});
+document.addEventListener('click',e=>{const d=e.target.dataset;if(!d||!d.opt)return;const f=document.getElementById(d.opt),o=d.opv;if(!f)return;
+if(o=='C')f.value='';else{const s=f.selectionStart==null?f.value.length:f.selectionStart,en=f.selectionEnd==null?s:f.selectionEnd;f.value=f.value.slice(0,s)+o+f.value.slice(en);f.setSelectionRange(s+1,s+1)}
+f.focus();f.dispatchEvent(new Event('input',{bubbles:true}))});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.calc){const r=document.getElementById(t.id+'_r');if(r)r.textContent=tapeTxt(t.value)}});
 function render(){const k=ym(m);$('#ml').textContent=m.toLocaleString('en',{month:'long',year:'numeric'});
 const T={home:'Home',search:'Search',accounts:'Accounts',liabilities:'Liabilities',analysis:'Analysis',budgets:'Budgets',goals:'Goals',backup:'Backup'};
 $('#tabs').innerHTML=Object.keys(T).map(t=>`<button data-tab="${t}" class="${t==tab?'on':''}">${T[t]}</button>`).join('');
