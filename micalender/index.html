@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Noor Calendar</title>
+<title>Mi Calender</title>
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0e5a6d">
-<meta name="claude:search" content="My Calendar is a phone calendar showing Gregorian, Hijri and other calendar dates with Islamic and world observances. Each date holds private notes, video links and compressed photos.">
+<meta name="claude:search" content="Mi Calender is a phone calendar showing Gregorian, Hijri and other calendar dates with Islamic and world observances. Each date holds private notes, video links and compressed photos.">
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f3f7f8;--card:#fff;--ink:#102a3a;--mute:#5d7480;--line:#d5e1e5;--main:#0e5a6d;--gold:#c98a12;color-scheme:light}
@@ -33,11 +33,20 @@ button{cursor:pointer;touch-action:manipulation}input,select,textarea{font-size:
 @media(min-width:700px){main{max-width:820px;padding:24px}.day{min-height:84px}.day b{font-size:21px}.day small{font-size:16px}.thumbs{grid-template-columns:repeat(3,minmax(0,1fr))}dialog{margin:auto;border-radius:18px}}
 [hidden]{display:none!important}
 nav{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:6px 0;z-index:5}nav button{padding:10px 0;font-size:13px}#alarm{border:2px solid var(--gold);border-radius:10px;padding:10px;background:var(--card)}nav button[aria-pressed=true]{background:var(--main);color:var(--bg);font-weight:600}
+body{background:linear-gradient(160deg,rgba(0,168,150,.16),rgba(123,97,255,.14),rgba(255,111,145,.14)) fixed,var(--bg)}
+#title{color:#fff;background:linear-gradient(90deg,#0a7d70,#5b45c9,#c2366b);border-radius:12px;padding:4px}
+.day:nth-child(7n+1){background:rgba(255,99,99,.22)}.day:nth-child(7n+2){background:rgba(255,159,28,.22)}.day:nth-child(7n+3){background:rgba(255,214,10,.2)}.day:nth-child(7n+4){background:rgba(76,201,110,.2)}.day:nth-child(7n+5){background:rgba(0,187,249,.2)}.day:nth-child(7n+6){background:rgba(0,168,120,.34)}.day:nth-child(7n){background:rgba(155,93,229,.22)}
+.day.today{border:3px solid #e0457b}
+h3{border-left:5px solid #e0457b;padding-left:8px}
+nav button:nth-child(n){color:#fff;border:0;background:#0a7d70}nav button:nth-child(2){background:#5b45c9}nav button:nth-child(3){background:#0b6fa8}nav button:nth-child(4){background:#a85a00}nav button:nth-child(5){background:#b8336a}
+nav button[aria-pressed=true]{color:#fff;box-shadow:inset 0 -4px 0 #ffd60a}
+.item{border-left:5px solid var(--gold)}
 </style>
 </head>
 <body>
 <main>
 <div id="alarm" role="alert" hidden><b id="atext"></b> <button id="aok">Dismiss</button></div>
+<div id="sup" style="text-align:center;margin:4px 0"><a href="upi://pay?pa=ahk.enterprise@axl&amp;pn=AHK%20Enterprise&amp;cu=INR&amp;tn=Support%20Mi%20Calender" style="display:block;padding:10px;border-radius:10px;border:2px solid var(--gold);font-weight:600;text-decoration:none;color:var(--ink)">♥ Tap to support this app</a><small class="mute">Any amount, for example ₹49. Optional. UPI: <b style="user-select:all">ahk.enterprise@axl</b></small></div>
 <div class="row"><button id="prev" aria-label="Previous month">‹</button><div class="grow" style="text-align:center"><h1 id="title"></h1><div id="sub" class="mute"></div></div><button id="next" aria-label="Next month">›</button></div>
 <div class="row"><button id="now">Today</button><input type="date" id="jump" class="grow" aria-label="Go to date"></div>
 <div class="grid" id="grid"></div>
@@ -153,14 +162,14 @@ $('city').onchange=e=>{loc.city=e.target.value;const c=CITY[loc.city];if(c)[loc.
 $('asr').onchange=e=>{loc.asr=+e.target.value;showPT()};
 for(const f of['lat','lng'])$(f).onchange=e=>{const v=parseFloat(e.target.value);if(Math.abs(v)<=(f=='lat'?90:180)){loc[f]=v;loc.city='Custom'}showPT()};
 $('ics').onclick=async()=>{const a=sel.replace(/-/g,''),t=(events(new Date(sel+'T12:00')).map(e=>e[0]).join(', ')||'Reminder').replace(/[,;]/g,'\\$&');
-const f=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Noor//EN','BEGIN:VEVENT','UID:'+a+'@noor','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d+/g,''),'DTSTART;VALUE=DATE:'+a,'SUMMARY:'+t,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+t,'TRIGGER:PT9H','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
-try{await dl.save({filename:'noor-'+sel+'.ics',data:f});$('msg').textContent='File saved. Open it to add it to your calendar.'}catch(e){$('msg').textContent='Reminder file was not saved.'}};
-$('bak').onclick=async()=>{try{if(!dl)throw 0;await dl.save({filename:'my-calendar-backup-'+key(new Date())+'.json',data:JSON.stringify(data)});$('bmsg').textContent='Backup saved.'}catch(e){$('bmsg').textContent='Backup was not saved.'}};
+const f=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//MiCalender//EN','BEGIN:VEVENT','UID:'+a+'@micalender','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d+/g,''),'DTSTART;VALUE=DATE:'+a,'SUMMARY:'+t,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+t,'TRIGGER:PT9H','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+try{await dl.save({filename:'mi-calender-'+sel+'.ics',data:f});$('msg').textContent='File saved. Open it to add it to your calendar.'}catch(e){$('msg').textContent='Reminder file was not saved.'}};
+$('bak').onclick=async()=>{try{if(!dl)throw 0;await dl.save({filename:'mi-calender-backup-'+key(new Date())+'.json',data:JSON.stringify(data)});$('bmsg').textContent='Backup saved.'}catch(e){$('bmsg').textContent='Backup was not saved.'}};
 $('res').onchange=async e=>{const f=e.target.files[0];if(!f)return;let n=0;try{const j=JSON.parse(await f.text());
 for(const [k,v] of Object.entries(j)){if(!/^\d{4}-\d\d-\d\d$/.test(k)||!v)continue;const r=rec(k),list=a=>Array.isArray(a)?a.filter(x=>typeof x=='string'):[];let imgs=list(v.images).filter(u=>/^(data:image\/jpeg;base64,|\/_blob\/)/.test(u));
 if(assets)imgs=await Promise.all(imgs.map(async u=>u[0]=='/'?u:(await assets.upload(new Blob([Uint8Array.from(atob(u.split(',')[1]),c=>c.charCodeAt(0))],{type:'image/jpeg'}))).url));
 const t=String(v.note||'');await save(k,{note:!t||r.note.includes(t)?r.note:[r.note,t].filter(Boolean).join('\n'),videos:[...new Set([...r.videos,...list(v.videos)])],images:[...new Set([...r.images,...imgs])]});n++}
-$('bmsg').textContent='Restored '+n+' dates.'}catch(x){$('bmsg').textContent='Could not finish restoring. Check that this is a My Calendar backup file.'}e.target.value=''};
+$('bmsg').textContent='Restored '+n+' dates.'}catch(x){$('bmsg').textContent='Could not finish restoring. Check that this is a Mi Calender backup file.'}e.target.value=''};
 let zones=['Asia/Kolkata','Asia/Riyadh','Asia/Dubai','Europe/London','America/New_York','Asia/Tokyo'];try{const z=JSON.parse(localStorage.getItem('zones'));if(Array.isArray(z))zones=z}catch(e){}
 const zname=z=>z=='Asia/Kolkata'||z=='Asia/Calcutta'?'India':z.split('/').pop().replace(/_/g,' ');
 function tick(){const now=new Date();$('clocks').replaceChildren(...zones.map(z=>el('div',{className:'row'},el('span',{className:'grow',textContent:zname(z)}),el('span',{className:'mute',textContent:now.toLocaleDateString('en-GB',{timeZone:z,weekday:'short',day:'numeric',month:'short'})}),el('b',{textContent:now.toLocaleTimeString('en-GB',{timeZone:z})}),el('button',{textContent:'×',ariaLabel:'Remove '+zname(z),onclick:()=>setZones(zones.filter(x=>x!=z))}))))}
@@ -170,7 +179,7 @@ $('zone').append(el('option',{value:'',textContent:'Add a city or time zone'}),.
 $('zone').onchange=e=>{const z=e.target.value;if(z&&!zones.includes(z))setZones([...zones,z]);e.target.value=''};
 tick();setInterval(tick,1000);
 const main=document.querySelector('main'),nav=el('nav');let cur='Calendar';
-for(const c of [...main.children]){if(c.tagName=='H3'){const t=c.textContent;if(t.startsWith('Prayer'))cur='Prayer';else if(t.startsWith('Islamic'))cur='Calendar';else if(t=='World clock')cur='Clock';else if(t.startsWith('Reminders'))cur='Alerts';else if(t.startsWith('Backup'))cur='Settings'}if(c.id!='status'&&c.id!='alarm')c.dataset.tab=cur}
+for(const c of [...main.children]){if(c.tagName=='H3'){const t=c.textContent;if(t.startsWith('Prayer'))cur='Prayer';else if(t.startsWith('Islamic'))cur='Calendar';else if(t=='World clock')cur='Clock';else if(t.startsWith('Reminders'))cur='Alerts';else if(t.startsWith('Backup'))cur='Settings'}if(c.id!='status'&&c.id!='alarm'&&c.id!='sup')c.dataset.tab=cur}
 function tab(n){for(const c of main.children)if(c.dataset.tab)c.hidden=c.dataset.tab!=n;for(const b of nav.children)b.ariaPressed=String(b.textContent==n);scrollTo(0,0)}
 nav.append(...['Calendar','Prayer','Clock','Alerts','Settings'].map(n=>el('button',{textContent:n,onclick:()=>tab(n)})));main.prepend(nav);tab('Calendar');
 let al={pon:false,list:[]},audio=null;try{const a=JSON.parse(localStorage.getItem('alerts'));if(a&&Array.isArray(a.list))al=a}catch(e){}
@@ -179,14 +188,14 @@ function ring(t){$('atext').textContent=t;$('alarm').hidden=false;try{navigator.
 let fired='';function check(){const now=new Date(),hm=now.toTimeString().slice(0,5);
 if(al.pon)for(const [n,t] of prayers(now,loc.lat,loc.lng,loc.asr))if(n!='Sunrise'&&t==hm&&fired!=key(now)+n){fired=key(now)+n;ring('Time for '+n)}
 for(const r of al.list)if(!r.done&&new Date(r.when)<=now){r.done=true;keep();ring(r.text);list()}}
-function list(){$('rl').replaceChildren(...al.list.map((r,i)=>el('div',{className:'row'},el('span',{className:'grow',textContent:r.text+', '+new Date(r.when).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'})+(r.done?' (done)':'')}),el('button',{textContent:'Export',onclick:()=>ics([[new Date(r.when),r.text]],'noor-reminder.ics')}),el('button',{textContent:'×',ariaLabel:'Remove reminder',onclick:()=>{al.list.splice(i,1);keep();list()}}))))}
-async function ics(ev,name){const z=d=>d.toISOString().replace(/[-:]|\.\d+/g,'');const f=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Noor//EN',...ev.flatMap(([d,t])=>{const s=t.replace(/[\\,;]/g,'\\$&');return['BEGIN:VEVENT','UID:'+z(d)+Math.random().toString(36).slice(2)+'@noor','DTSTAMP:'+z(new Date()),'DTSTART:'+z(d),'DURATION:PT10M','SUMMARY:'+s,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+s,'TRIGGER:PT0S','END:VALARM','END:VEVENT']}),'END:VCALENDAR'].join('\r\n');
+function list(){$('rl').replaceChildren(...al.list.map((r,i)=>el('div',{className:'row'},el('span',{className:'grow',textContent:r.text+', '+new Date(r.when).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'})+(r.done?' (done)':'')}),el('button',{textContent:'Export',onclick:()=>ics([[new Date(r.when),r.text]],'mi-calender-reminder.ics')}),el('button',{textContent:'×',ariaLabel:'Remove reminder',onclick:()=>{al.list.splice(i,1);keep();list()}}))))}
+async function ics(ev,name){const z=d=>d.toISOString().replace(/[-:]|\.\d+/g,'');const f=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//MiCalender//EN',...ev.flatMap(([d,t])=>{const s=t.replace(/[\\,;]/g,'\\$&');return['BEGIN:VEVENT','UID:'+z(d)+Math.random().toString(36).slice(2)+'@micalender','DTSTAMP:'+z(new Date()),'DTSTART:'+z(d),'DURATION:PT10M','SUMMARY:'+s,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+s,'TRIGGER:PT0S','END:VALARM','END:VEVENT']}),'END:VCALENDAR'].join('\r\n');
 try{await dl.save({filename:name,data:f});$('amsg').textContent='File saved. Import it into your calendar app.'}catch(e){$('amsg').textContent='File was not saved.'}}
 $('pon').checked=al.pon;$('pon').onchange=e=>{al.pon=e.target.checked;keep()};
 $('allow').onclick=async()=>{try{audio=audio||new AudioContext();await audio.resume()}catch(e){}let p='';try{p=await Notification.requestPermission()}catch(e){}ring('Test alert');$('amsg').textContent=p=='granted'?'Sound and notifications are on.':'Notifications are not available here. On-screen alerts still work.'};
 $('aok').onclick=()=>$('alarm').hidden=true;
 $('radd').onclick=()=>{const text=$('rt').value.trim(),when=$('rw').value;if(!text||!(new Date(when)>new Date())){$('amsg').textContent='Enter the reminder text and a future time.';return}al.list.push({text,when});keep();list();$('rt').value='';$('amsg').textContent='Reminder added.'};
-$('pics').onclick=()=>{const ev=[];for(let i=0;i<30;i++){const d=shift(new Date(),i);for(const [n,t] of prayers(d,loc.lat,loc.lng,loc.asr)){if(n=='Sunrise'||!t.includes(':'))continue;const [h,m]=t.split(':'),w=new Date(d.getFullYear(),d.getMonth(),d.getDate(),+h,+m);if(w>new Date())ev.push([w,n+' prayer'])}}ics(ev,'noor-prayers.ics')};
+$('pics').onclick=()=>{const ev=[];for(let i=0;i<30;i++){const d=shift(new Date(),i);for(const [n,t] of prayers(d,loc.lat,loc.lng,loc.asr)){if(n=='Sunrise'||!t.includes(':'))continue;const [h,m]=t.split(':'),w=new Date(d.getFullYear(),d.getMonth(),d.getDate(),+h,+m);if(w>new Date())ev.push([w,n+' prayer'])}}ics(ev,'mi-calender-prayers.ics')};
 list();setInterval(check,15000);
 showPT();
 render();
