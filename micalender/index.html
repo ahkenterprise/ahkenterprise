@@ -32,14 +32,14 @@ dialog{border:0;padding:16px;width:min(560px,100%);max-height:92%;margin:auto au
 button{cursor:pointer;touch-action:manipulation}input,select,textarea{font-size:16px}
 @media(min-width:700px){main{max-width:820px;padding:24px}.day{min-height:84px}.day b{font-size:21px}.day small{font-size:16px}.thumbs{grid-template-columns:repeat(3,minmax(0,1fr))}dialog{margin:auto;border-radius:18px}}
 [hidden]{display:none!important}
-nav{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:6px 0;z-index:5}nav button{padding:10px 0;font-size:13px}#alarm{border:2px solid var(--gold);border-radius:10px;padding:10px;background:var(--card)}nav button[aria-pressed=true]{background:var(--main);color:var(--bg);font-weight:600}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:6px 0;z-index:5}nav button{padding:10px 0;font-size:13px}#alarm{border:2px solid var(--gold);border-radius:10px;padding:10px;background:var(--card)}nav button[aria-pressed=true]{background:var(--main);color:var(--bg);font-weight:600}
 body{background:linear-gradient(160deg,rgba(0,168,150,.16),rgba(123,97,255,.14),rgba(255,111,145,.14)) fixed,var(--bg)}
 #title{color:#fff;background:linear-gradient(90deg,#0a7d70,#5b45c9,#c2366b);border-radius:12px;padding:4px}
 .day:nth-child(7n+1){background:rgba(255,99,99,.22)}.day:nth-child(7n+2){background:rgba(255,159,28,.22)}.day:nth-child(7n+3){background:rgba(255,214,10,.2)}.day:nth-child(7n+4){background:rgba(76,201,110,.2)}.day:nth-child(7n+5){background:rgba(0,187,249,.2)}.day:nth-child(7n+6){background:rgba(0,168,120,.34)}.day:nth-child(7n){background:rgba(155,93,229,.22)}
 .day.today{border:3px solid #e0457b}
 h3{border-left:5px solid #e0457b;padding-left:8px}
 nav button:nth-child(n){color:#fff;border:0;background:#0a7d70}nav button:nth-child(2){background:#5b45c9}nav button:nth-child(3){background:#0b6fa8}nav button:nth-child(4){background:#a85a00}nav button:nth-child(5){background:#b8336a}
-nav button[aria-pressed=true]{color:#fff;box-shadow:inset 0 -4px 0 #ffd60a}
+nav button:nth-child(6){background:#4a5a78}nav button[aria-pressed=true]{color:#fff;box-shadow:inset 0 -4px 0 #ffd60a}
 .item{border-left:5px solid var(--gold)}
 #rl:empty::after{content:"No reminders added yet."}
 </style>
@@ -64,6 +64,7 @@ nav button[aria-pressed=true]{color:#fff;box-shadow:inset 0 -4px 0 #ffd60a}
 <div class="row"><input id="rt" class="grow" placeholder="Remind me to…" aria-label="Reminder text"></div><div class="row"><input id="rw" type="datetime-local" class="grow" aria-label="Reminder time"></div><div class="row"><select id="rrep" class="grow" aria-label="Repeat"><option value="">Once</option><option value="DAILY">Daily</option><option value="WEEKLY">Weekly</option><option value="MONTHLY">Monthly</option><option value="YEARLY">Yearly</option></select></div>
 <div id="early">Also alert me: <label><input type="checkbox" value="10" style="width:auto"> 10 min</label> <label><input type="checkbox" value="60" style="width:auto"> 1 hour</label> <label><input type="checkbox" value="1440" style="width:auto"> 1 day before</label></div><div class="row"><button id="radd" class="grow">Add reminder</button></div><div id="amsg" role="status" style="font-weight:600"></div><h4>Your reminders</h4><div id="rl"></div>
 <button id="pics">Export 30 days of prayer alarms</button></div>
+<h3>Age calculator</h3><div id="agebox"><label class="row">Name <input id="pname" class="grow" placeholder="Optional"></label><label class="row">Born <input id="dob" type="date" class="grow"></label><label class="row">Birth time <input id="btime" type="time" class="grow"></label><label class="row">Age on <input id="till" type="date" class="grow"></label><div class="row"><button id="agego" class="grow">Calculate age and details</button></div><div id="age" role="status"></div></div>
 <h3>Backup and restore</h3><div class="row"><button id="bak">Back up</button><label class="grow">Restore <input type="file" id="res" accept=".json,application/json"></label></div><div id="bmsg" class="mute" role="status"></div>
 <p class="mute" id="status">Connecting to your saved data…</p>
 </main>
@@ -71,7 +72,12 @@ nav button[aria-pressed=true]{color:#fff;box-shadow:inset 0 -4px 0 #ffd60a}
 <div class="row"><h2 class="grow" id="dt"></h2><button id="close">Close</button></div>
 <div id="cals" class="mute"></div>
 <h3>Importance of this date</h3><div id="imp"></div>
-<h3>Prayer times</h3><div id="dpt"></div><button id="ics" hidden>Add reminder to phone calendar</button><button id="rdate">Add a reminder for this date</button><h3>Notes</h3><textarea id="note" rows="4" aria-label="Notes"></textarea>
+<h3>Prayer times</h3><div id="dpt"></div><button id="ics" hidden>Add reminder to phone calendar</button><h3>About this date</h3>
+<details><summary>Famous people born on this day</summary><div id="fam"></div></details>
+<details><summary>Character by star sign (for fun)</summary><div id="sign"></div></details>
+<details><summary>Advice for the day</summary><p id="adv"></p></details>
+<div class="row"><span class="grow">How was this day?</span><select id="rate" aria-label="Day rating"><option value="0">Not rated</option><option value="5">Excellent</option><option value="4">Good</option><option value="3">Average</option><option value="2">Difficult</option><option value="1">Very hard</option></select></div><p class="mute">Write your feedback in Notes below.</p>
+<button id="rdate">Add a reminder for this date</button><h3>Notes</h3><textarea id="note" rows="4" aria-label="Notes"></textarea>
 <h3>Video link</h3><div class="row"><input id="vurl" class="grow" type="url" placeholder="https://…" aria-label="Video link"><button id="addv">Add</button></div><div id="vids"></div>
 <h3>Photos</h3><input id="file" type="file" accept="image/*" multiple><div id="msg" class="mute"></div><div class="thumbs" id="imgs"></div>
 </dialog>
@@ -147,7 +153,7 @@ const ml=malayalam(d);const list=[['Malayalam',ML[ml.m]+' '+ml.n+', '+ml.y],['Hi
 $('cals').replaceChildren(...list.map(([a,b])=>el('div',{textContent:a+': '+b})));
 const ev=events(d).map(e=>el('p',{},el('b',{textContent:e[0]+'. '}),e[1])),s=sunnah(d).map(t=>el('p',{textContent:t}));
 $('imp').replaceChildren(monthP(d),...ev,...s);if(!ev.length&&!s.length)$('imp').textContent='No listed occasion. Add your own in Notes.';
-$('dpt').textContent=times(d);$('note').value=rec(sel).note;$('msg').textContent='';media();$('dlg').showModal()}
+$('dpt').textContent=times(d);extra(d);$('note').value=rec(sel).note;$('msg').textContent='';media();$('dlg').showModal()}
 $('note').onchange=()=>save(sel,{...rec(sel),note:$('note').value});
 $('addv').onclick=()=>{const u=$('vurl').value.trim();if(!/^https?:\/\//.test(u)){$('msg').textContent='Enter a link starting with https://';return}const r=rec(sel);save(sel,{...r,videos:[...r.videos,u]});$('vurl').value='';media()};
 $('file').onchange=async e=>{const k=sel;
@@ -176,7 +182,7 @@ $('bak').onclick=async()=>{try{if(!dl)throw 0;await dl.save({filename:'mi-calend
 $('res').onchange=async e=>{const f=e.target.files[0];if(!f)return;let n=0;try{const j=JSON.parse(await f.text());
 for(const [k,v] of Object.entries(j)){if(!/^\d{4}-\d\d-\d\d$/.test(k)||!v)continue;const r=rec(k),list=a=>Array.isArray(a)?a.filter(x=>typeof x=='string'):[];let imgs=list(v.images).filter(u=>/^(data:image\/jpeg;base64,|\/_blob\/)/.test(u));
 if(assets)imgs=await Promise.all(imgs.map(async u=>u[0]=='/'?u:(await assets.upload(new Blob([Uint8Array.from(atob(u.split(',')[1]),c=>c.charCodeAt(0))],{type:'image/jpeg'}))).url));
-const t=String(v.note||'');await save(k,{note:!t||r.note.includes(t)?r.note:[r.note,t].filter(Boolean).join('\n'),videos:[...new Set([...r.videos,...list(v.videos)])],images:[...new Set([...r.images,...imgs])]});n++}
+const t=String(v.note||'');await save(k,{rating:+v.rating||r.rating||0,note:!t||r.note.includes(t)?r.note:[r.note,t].filter(Boolean).join('\n'),videos:[...new Set([...r.videos,...list(v.videos)])],images:[...new Set([...r.images,...imgs])]});n++}
 $('bmsg').textContent='Restored '+n+' dates.'}catch(x){$('bmsg').textContent='Could not finish restoring. Check that this is a Mi Calender backup file.'}e.target.value=''};
 let zones=['Asia/Kolkata','Asia/Riyadh','Asia/Dubai','Europe/London','America/New_York','Asia/Tokyo'];try{const z=JSON.parse(localStorage.getItem('zones'));if(Array.isArray(z))zones=z}catch(e){}
 const zname=z=>z=='Asia/Kolkata'||z=='Asia/Calcutta'?'India':z.split('/').pop().replace(/_/g,' ');
@@ -187,9 +193,9 @@ $('zone').append(el('option',{value:'',textContent:'Add a city or time zone'}),.
 $('zone').onchange=e=>{const z=e.target.value;if(z&&!zones.includes(z))setZones([...zones,z]);e.target.value=''};
 tick();setInterval(tick,1000);
 const main=document.querySelector('main'),nav=el('nav');let cur='Calendar';
-for(const c of [...main.children]){if(c.tagName=='H3'){const t=c.textContent;if(t.startsWith('Prayer'))cur='Prayer';else if(t.startsWith('Islamic'))cur='Calendar';else if(t=='World clock')cur='Clock';else if(t.startsWith('Reminders'))cur='Alerts';else if(t.startsWith('Backup'))cur='Settings'}if(c.id!='status'&&c.id!='alarm'&&c.id!='sup'&&c.id!='clk')c.dataset.tab=cur}
+for(const c of [...main.children]){if(c.tagName=='H3'){const t=c.textContent;if(t.startsWith('Prayer'))cur='Prayer';else if(t.startsWith('Islamic'))cur='Calendar';else if(t=='World clock')cur='Clock';else if(t.startsWith('Reminders'))cur='Alerts';else if(t.startsWith('Age'))cur='Age';else if(t.startsWith('Backup'))cur='Settings'}if(c.id!='status'&&c.id!='alarm'&&c.id!='sup'&&c.id!='clk')c.dataset.tab=cur}
 function tab(n){for(const c of main.children)if(c.dataset.tab)c.hidden=c.dataset.tab!=n;for(const b of nav.children)b.ariaPressed=String(b.textContent==n);scrollTo(0,0)}
-nav.append(...['Calendar','Prayer','Clock','Alerts','Settings'].map(n=>el('button',{textContent:n,onclick:()=>tab(n)})));main.prepend(nav);tab('Calendar');
+nav.append(...['Calendar','Prayer','Clock','Alerts','Age','Settings'].map(n=>el('button',{textContent:n,onclick:()=>tab(n)})));main.prepend(nav);tab('Calendar');
 let al={pon:false,list:[]},audio=null;try{const a=JSON.parse(localStorage.getItem('alerts'));if(a&&Array.isArray(a.list))al=a}catch(e){}
 const keep=()=>{try{localStorage.setItem('alerts',JSON.stringify(al))}catch(e){}};
 function ring(t){$('atext').textContent=t;$('alarm').hidden=false;try{navigator.vibrate&&navigator.vibrate([500,200,500]);if(audio)for(let i=0;i<3;i++){const o=audio.createOscillator();o.frequency.value=880;o.connect(audio.destination);o.start(audio.currentTime+i*.6);o.stop(audio.currentTime+i*.6+.3)}if(window.Notification&&Notification.permission=='granted'){navigator.serviceWorker&&navigator.serviceWorker.controller?navigator.serviceWorker.ready.then(r=>r.showNotification(t)):new Notification(t)}}catch(e){}}
@@ -214,6 +220,23 @@ list();setInterval(check,15000);
 {const d=new Date(Date.now()+36e5);$('rw').value=key(d)+'T'+d.toTimeString().slice(0,5)}
 let got=false;function orient(e){let h=e.webkitCompassHeading;if(h==null){if(!e.absolute||e.alpha==null)return;h=360-e.alpha}h+=screen.orientation?screen.orientation.angle:0;got=true;const v=((qibla(loc.lat,loc.lng)-h)%360+540)%360-180;$('ndl').style.transform='rotate('+v+'deg)';$('qmsg').textContent=Math.abs(v)<5?'You are facing the Qibla':'Turn '+(v>0?'right ':'left ')+Math.round(Math.abs(v))+'°'}
 $('qgo').onclick=async()=>{try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission&&await DeviceOrientationEvent.requestPermission()!='granted')throw 0;addEventListener('deviceorientationabsolute',orient);addEventListener('deviceorientation',orient);$('qmsg').textContent='Reading compass…';setTimeout(()=>{if(!got)$('qmsg').textContent='Live compass is not available here. Use the bearing above.'},3000)}catch(e){$('qmsg').textContent='Compass permission was not given.'}};
+const FAM={'1-4':'Isaac Newton, Louis Braille','1-8':'Stephen Hawking','1-12':'Swami Vivekananda','1-15':'Martin Luther King Jr.','1-17':'Muhammad Ali','1-23':'Subhas Chandra Bose','1-27':'Wolfgang Amadeus Mozart','2-11':'Thomas Edison','2-12':'Abraham Lincoln, Charles Darwin','2-15':'Galileo Galilei','3-14':'Albert Einstein','4-14':'B. R. Ambedkar','4-15':'Leonardo da Vinci','5-5':'Karl Marx','5-7':'Rabindranath Tagore','5-12':'Florence Nightingale','7-12':'Malala Yousafzai','7-18':'Nelson Mandela','8-26':'Mother Teresa','9-5':'S. Radhakrishnan','9-15':'M. Visvesvaraya','10-2':'Mahatma Gandhi, Lal Bahadur Shastri','10-15':'A. P. J. Abdul Kalam','10-31':'Vallabhbhai Patel','11-7':'C. V. Raman, Marie Curie','11-14':'Jawaharlal Nehru','12-22':'Srinivasa Ramanujan'};
+const Z=[[1,20,'Aquarius','original, humane','detached, stubborn'],[2,19,'Pisces','kind, imaginative','dreamy, easily hurt'],[3,21,'Aries','bold, energetic','impatient, impulsive'],[4,20,'Taurus','patient, reliable','stubborn, possessive'],[5,21,'Gemini','curious, expressive','restless, inconsistent'],[6,21,'Cancer','caring, loyal','moody, sensitive'],[7,23,'Leo','confident, generous','proud, attention-seeking'],[8,23,'Virgo','careful, helpful','critical, anxious'],[9,23,'Libra','fair, friendly','indecisive, people-pleasing'],[10,23,'Scorpio','determined, loyal','secretive, jealous'],[11,22,'Sagittarius','optimistic, honest','blunt, careless'],[12,22,'Capricorn','disciplined, ambitious','rigid, pessimistic']];
+const ADV=['Rest, reflect and plan the week ahead.','Start with the most important task.','Be patient before you answer in anger.','Check on someone you have not spoken to lately.','Learn one new thing and write it down.','Give thanks, and help someone quietly.','Finish what is pending and make time for family.'];
+function extra(d){const k=(d.getMonth()+1)+'-'+d.getDate();
+$('fam').replaceChildren(el('p',{textContent:FAM[k]||'No names stored for this day. Use the link below.'}),el('a',{href:'https://en.wikipedia.org/wiki/'+d.toLocaleDateString('en-US',{month:'long',day:'numeric'}).replace(' ','_')+'#Births',target:'_blank',rel:'noopener',textContent:'See more on Wikipedia (needs internet)',style:'color:var(--main)'}));
+let z=Z[11];for(const x of Z)if(d.getMonth()+1>x[0]||(d.getMonth()+1==x[0]&&d.getDate()>=x[1]))z=x;
+$('sign').replaceChildren(el('p',{textContent:z[2]+'. Positive: '+z[3]+'. Negative: '+z[4]+'.'}),el('p',{className:'mute',textContent:'Astrology is not scientific, and some faiths discourage it. A birth date does not decide anyone’s character.'}));
+$('adv').textContent=ADV[d.getDay()];$('rate').value=rec(key(d)).rating||0}
+$('rate').onchange=()=>save(sel,{...rec(sel),rating:+$('rate').value});
+$('till').value=key(new Date());
+$('agego').onclick=()=>{const t=$('btime').value,dob=$('dob').value,till=$('till').value;if(!dob||!till){$('age').textContent='Enter the date of birth.';return}
+const b=new Date(dob+'T'+(t||'12:00')),u=new Date(till+'T'+(t||'12:00'));if(b>u){$('age').textContent='The "Age on" date is before the date of birth.';return}
+const add=n=>{const x=new Date(b);x.setDate(1);x.setMonth(b.getMonth()+n);x.setDate(Math.min(b.getDate(),new Date(x.getFullYear(),x.getMonth()+1,0).getDate()));return x};
+const day=x=>Date.UTC(x.getFullYear(),x.getMonth(),x.getDate())/864e5;let m=(u.getFullYear()-b.getFullYear())*12+u.getMonth()-b.getMonth();if(day(add(m))>day(u))m--;
+const total=day(u)-day(b),yr=m/12|0;let ny=yr;if(day(add(ny*12))<day(u))ny++;if(ny==0)ny=1;const next=add(ny*12),ml=malayalam(b),k=(b.getMonth()+1)+'-'+b.getDate();let z=Z[11];for(const x of Z)if(b.getMonth()+1>x[0]||(b.getMonth()+1==x[0]&&b.getDate()>=x[1]))z=x;
+const rows=[['Age',yr+' years, '+m%12+' months, '+(day(u)-day(add(m)))+' days'],['Total',(m)+' months, '+Math.floor(total/7)+' weeks, '+total+' days'+(t?', '+Math.floor((u-b)/36e5)+' hours':'')],['Born on',b.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})],['Hijri birth date',long('islamic-umalqura',shift(b,off))],['Malayalam birth date',ML[ml.m]+' '+ml.n+', '+ml.y],['Next birthday',next.toDateString()+', turning '+ny+', in '+(day(next)-day(u))+' days'],['Star sign (for fun)',z[2]],['Positive traits',z[3]],['Negative traits',z[4]],['Shares birthday with',FAM[k]||'No names stored for this date']];
+$('age').replaceChildren(el('h2',{textContent:$('pname').value.trim()||'Details'}),...rows.map(([a,v])=>el('p',{},el('b',{textContent:a+': '}),v)),el('p',{className:'mute',textContent:'Star sign traits are not scientific and do not describe a real person.'}))};
 showPT();
 render();
 (async()=>{try{window.claude&&(dl=await window.claude.use('downloads'));if(!window.claude)dl={save:async({filename,data})=>{const a=el('a',{href:URL.createObjectURL(new Blob([data])),download:filename});a.click()}};$('ics').hidden=!dl}catch(e){}})();
